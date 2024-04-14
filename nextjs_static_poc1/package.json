@@ -12,6 +12,9 @@
     "react": "^18",
     "react-dom": "^18",
     "next": "14.2.1"
+  }  ,
+  "engines": {
+    "node": "^18.17.0"
   },
   "devDependencies": {
     "typescript": "^5",
