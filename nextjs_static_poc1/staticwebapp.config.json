@@ -2,6 +2,14 @@
     "trailingSlash": "auto",
     "routes": [
       {
+        "route": "/.auth/login/twitter",
+        "statusCode": 404
+      },
+      {
+        "route": "/.auth/login/github",
+        "statusCode": 404
+      },
+      {
         "route": "/images/*",
         "headers": {
           "cache-control": "must-revalidate, max-age=15770000"
@@ -10,7 +18,7 @@
       {
         "route": "/api/*",
         "methods": ["PUT", "POST", "PATCH", "DELETE"],
-        "allowedRoles": ["authenticated"]
+        "allowedRoles": ["dev"]
       },
       {
         "route": "/login",
@@ -22,7 +30,7 @@
       },
       {
         "route": "/*",
-        "allowedRoles": ["authenticated"]
+        "allowedRoles": ["dev"]
       }
     ],
     "navigationFallback": {
@@ -31,7 +39,7 @@
     },
     "responseOverrides": {
       "401": {
-        "redirect": "/login",
+        "redirect": "/login/post_login_redirect_uri=.referrer",
         "statusCode": 302
       }
     },
