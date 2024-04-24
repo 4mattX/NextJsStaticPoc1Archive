@@ -2,14 +2,6 @@
     "trailingSlash": "auto",
     "routes": [
       {
-        "route": "/profile*",
-        "allowedRoles": ["authenticated"]
-      },
-      {
-        "route": "/admin/index.html",
-        "allowedRoles": ["administrator"]
-      },
-      {
         "route": "/images/*",
         "headers": {
           "cache-control": "must-revalidate, max-age=15770000"
@@ -17,42 +9,16 @@
       },
       {
         "route": "/api/*",
-        "methods": ["GET"],
-        "allowedRoles": ["registeredusers"]
-      },
-      {
-        "route": "/api/*",
         "methods": ["PUT", "POST", "PATCH", "DELETE"],
-        "allowedRoles": ["administrator"]
-      },
-      {
-        "route": "/api/*",
         "allowedRoles": ["authenticated"]
       },
       {
-        "route": "/customers/contoso*",
-        "allowedRoles": ["administrator", "customers_contoso"]
-      },
-      {
         "route": "/login",
-        "rewrite": "/.auth/login/github"
-      },
-      {
-        "route": "/.auth/login/twitter",
-        "statusCode": 404
+        "rewrite": "/.auth/login/aad"
       },
       {
         "route": "/logout",
         "redirect": "/.auth/logout"
-      },
-      {
-        "route": "/calendar*",
-        "rewrite": "/calendar.html"
-      },
-      {
-        "route": "/specials",
-        "redirect": "/deals",
-        "statusCode": 301
       }
     ],
     "navigationFallback": {
@@ -60,18 +26,9 @@
       "exclude": ["/images/*.{png,jpg,gif}", "/css/*"]
     },
     "responseOverrides": {
-      "400": {
-        "rewrite": "/invalid-invitation-error.html"
-      },
       "401": {
         "redirect": "/login",
         "statusCode": 302
-      },
-      "403": {
-        "rewrite": "/custom-forbidden-page.html"
-      },
-      "404": {
-        "rewrite": "/404.html"
       }
     },
     "globalHeaders": {
