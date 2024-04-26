@@ -28,6 +28,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
+nextjs_stat_poc1/local.settings.json
 .env*.local
 .env
 
