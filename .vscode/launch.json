@@ -7,6 +7,15 @@
             "request": "attach",
             "port": 9229,
             "preLaunchTask": "func: host start"
+        },
+        {
+            "name": "SWA: Run next-js-static-poc1 (swa-cli.config.json)",
+            "request": "launch",
+            "type": "pwa-chrome",
+            "url": "http://localhost:4280",
+            "preLaunchTask": "swa: start next-js-static-poc1",
+            "webRoot": "${workspaceFolder}/nextjs_static_poc1",
+            "timeout": 30000
         }
     ]
 }

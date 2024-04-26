@@ -2,6 +2,7 @@ import type { Config } from "tailwindcss";
 const {nextui} = require("@nextui-org/react");
 
 const config: Config = {
+  purge: ['./pages/**/*.{js,ts,jsx,tsx}', './components/**/*.{js,ts,jsx,tsx}'],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
