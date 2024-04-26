@@ -21,6 +21,11 @@
         "allowedRoles": ["dev"]
       },
       {
+        "route": "/data-api/*",
+        "methods": ["PUT", "POST", "PATCH", "DELETE"],
+        "allowedRoles": ["dev"]
+      },
+      {
         "route": "/login",
         "rewrite": "/.auth/login/aad"
       },
