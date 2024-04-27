@@ -9,10 +9,17 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@mantine/core": "^7.8.1",
+    "@mantine/dates": "^7.8.1",
+    "@mantine/hooks": "^7.8.1",
     "@nextui-org/react": "^2.3.5",
     "@nextui-org/table": "^2.0.32",
+    "@tabler/icons-react": "^3.2.0",
     "active-table-react": "^1.1.5",
+    "clsx": "^2.1.1",
+    "dayjs": "^1.11.10",
     "framer-motion": "^11.1.7",
+    "mantine-react-table": "^2.0.0-beta.1",
     "next": "14.2.1",
     "react": "^18",
     "react-dom": "^18",
@@ -28,7 +35,9 @@
     "@types/react-dom": "^18",
     "eslint": "^8",
     "eslint-config-next": "14.2.1",
-    "postcss": "^8",
+    "postcss": "^8.4.38",
+    "postcss-preset-mantine": "^1.15.0",
+    "postcss-simple-vars": "^7.0.1",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
   }
