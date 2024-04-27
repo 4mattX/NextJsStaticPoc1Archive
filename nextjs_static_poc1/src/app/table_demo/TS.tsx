@@ -192,13 +192,13 @@ const Example = () => {
     },
     onCreatingRowCancel: () => setValidationErrors({}),
     onCreatingRowSave: handleCreateUser,
-    renderRowActions: ({ row }) => (
-      <Tooltip label="Delete">
-        <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
-          <IconTrash />
-        </ActionIcon>
-      </Tooltip>
-    ),
+    // renderRowActions: ({ row }) => (
+    //   <Tooltip label="Delete">
+    //     <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
+    //       <IconTrash />
+    //     </ActionIcon>
+    //   </Tooltip>
+    // ),
     renderBottomToolbarCustomActions: () => (
       <Button
         color="blue"
@@ -245,6 +245,16 @@ function useCreateUser() {
     mutationFn: async (user: User) => {
       //send api update request here
       await new Promise((resolve) => setTimeout(resolve, 1000)); //fake api call
+      
+      console.log("NEW USER MADE")
+      console.log(user)
+
+      const inUser:any = user;
+
+      const { ["mrt-row-actions"]: _, ...newObject } = inUser;
+
+      updateSQLTable([newObject]);
+
       return Promise.resolve();
     },
     //client side optimistic update
@@ -256,7 +266,7 @@ function useCreateUser() {
             ...prevUsers,
             {
               ...newUserInfo,
-              OfferingID: (Math.random() + 1),
+              OfferingID: (Math.floor(Math.random() * 81920) + 1000),
             },
           ] as User[],
       );

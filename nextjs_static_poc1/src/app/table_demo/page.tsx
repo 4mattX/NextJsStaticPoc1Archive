@@ -127,6 +127,8 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-between p-24">
+      <h1>Cowabunga Pizza Product List Editor</h1>
+      <h2>Feel free to edit! Changes are persisted to a SQL database.</h2>
 
 <MantineProvider>
 <Example />
