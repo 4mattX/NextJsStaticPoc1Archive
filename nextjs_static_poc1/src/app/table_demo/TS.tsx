@@ -18,7 +18,14 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { type User, fakeData, usStates } from './makeData';
+import { type User, fakeData } from './makeData';
+
+import useSWR from 'swr';
+
+const fetcher = async (url: string): Promise<string> => {
+  const response = await fetch(url);
+  return response.json();
+};
 
 const Example = () => {
   const [validationErrors, setValidationErrors] = useState<
@@ -72,28 +79,26 @@ const Example = () => {
       title: 'Are you sure you want to delete this user?',
       children: (
         <Text>
-          Are you sure you want to delete {row.original.firstName}{' '}
-          {row.original.lastName}? This action cannot be undone.
+          Are you sure you want to delete the row? This action cannot be undone.
         </Text>
       ),
       labels: { confirm: 'Delete', cancel: 'Cancel' },
       confirmProps: { color: 'red' },
-      onConfirm: () => deleteUser(row.original.id),
+      onConfirm: () => deleteUser(row.original.OfferingID),
     });
 
   const columns = useMemo<MRT_ColumnDef<User>[]>(
     () => [
       {
-        accessorKey: 'id',
-        header: 'Id',
+        accessorKey: 'OfferingID',
+        header: 'Offering ID',
         enableEditing: false,
         size: 80,
       },
       {
-        accessorKey: 'firstName',
-        header: 'First Name',
+        accessorKey: 'OfferingName',
+        header: 'Offering Name',
         mantineEditTextInputProps: ({ cell, row }) => ({
-          type: 'email',
           required: true,
           error: validationErrors?.[cell.id],
           //store edited user in state to be saved later
@@ -110,10 +115,9 @@ const Example = () => {
         }),
       },
       {
-        accessorKey: 'lastName',
-        header: 'Last Name',
+        accessorKey: 'Price',
+        header: 'Price',
         mantineEditTextInputProps: ({ cell, row }) => ({
-          type: 'email',
           required: true,
           error: validationErrors?.[cell.id],
           //store edited user in state to be saved later
@@ -128,41 +132,7 @@ const Example = () => {
             setEditedUsers({ ...editedUsers, [row.id]: row.original });
           },
         }),
-      },
-      {
-        accessorKey: 'email',
-        header: 'Email',
-        mantineEditTextInputProps: ({ cell, row }) => ({
-          type: 'email',
-          required: true,
-          error: validationErrors?.[cell.id],
-          //store edited user in state to be saved later
-          onBlur: (event) => {
-            const validationError = !validateEmail(event.currentTarget.value)
-              ? 'Invalid Email'
-              : undefined;
-            setValidationErrors({
-              ...validationErrors,
-              [cell.id]: validationError,
-            });
-            setEditedUsers({ ...editedUsers, [row.id]: row.original });
-          },
-        }),
-      },
-      {
-        accessorKey: 'state',
-        header: 'State',
-        editVariant: 'select',
-        mantineEditSelectProps: ({ row }) => ({
-          data: usStates,
-          //store edited user in state to be saved later
-          onChange: (value: any) =>
-            setEditedUsers({
-              ...editedUsers,
-              [row.id]: { ...row.original, state: value },
-            }),
-        }),
-      },
+      }
     ],
     [editedUsers, validationErrors],
   );
@@ -175,7 +145,7 @@ const Example = () => {
     enableEditing: true,
     enableRowActions: true,
     positionActionsColumn: 'last',
-    getRowId: (row) => row.id,
+    getRowId: (row) => String(row.OfferingID),
     mantineToolbarAlertBannerProps: isLoadingUsersError
       ? {
           color: 'red',
@@ -187,13 +157,13 @@ const Example = () => {
     },
     onCreatingRowCancel: () => setValidationErrors({}),
     onCreatingRowSave: handleCreateUser,
-    renderRowActions: ({ row }) => (
-      <Tooltip label="Delete">
-        <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
-          <IconTrash />
-        </ActionIcon>
-      </Tooltip>
-    ),
+    // renderRowActions: ({ row }) => (
+    //   <Tooltip label="Delete">
+    //     <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
+    //       <IconTrash />
+    //     </ActionIcon>
+    //   </Tooltip>
+    // ),
     renderBottomToolbarCustomActions: () => (
       <Button
         color="blue"
@@ -207,21 +177,21 @@ const Example = () => {
         Save
       </Button>
     ),
-    renderTopToolbarCustomActions: ({ table }) => (
-      <Button
-        onClick={() => {
-          table.setCreatingRow(true); //simplest way to open the create row modal with no default values
-          //or you can pass in a row object to set default values with the `createRow` helper function
-          // table.setCreatingRow(
-          //   createRow(table, {
-          //     //optionally pass in default values for the new row, useful for nested data or other complex scenarios
-          //   }),
-          // );
-        }}
-      >
-        Create New User
-      </Button>
-    ),
+    // renderTopToolbarCustomActions: ({ table }) => (
+    //   <Button
+    //     onClick={() => {
+    //       table.setCreatingRow(true); //simplest way to open the create row modal with no default values
+    //       //or you can pass in a row object to set default values with the `createRow` helper function
+    //       // table.setCreatingRow(
+    //       //   createRow(table, {
+    //       //     //optionally pass in default values for the new row, useful for nested data or other complex scenarios
+    //       //   }),
+    //       // );
+    //     }}
+    //   >
+    //     Create New User
+    //   </Button>
+    // ),
     state: {
       isLoading: isLoadingUsers,
       isSaving: isCreatingUser || isUpdatingUser || isDeletingUser,
@@ -251,7 +221,7 @@ function useCreateUser() {
             ...prevUsers,
             {
               ...newUserInfo,
-              id: (Math.random() + 1).toString(36).substring(7),
+              OfferingID: (Math.random() + 1),
             },
           ] as User[],
       );
@@ -266,8 +236,28 @@ function useGetUsers() {
     queryKey: ['users'],
     queryFn: async () => {
       //send api request here
-      await new Promise((resolve) => setTimeout(resolve, 1000)); //fake api call
-      return Promise.resolve(fakeData);
+      const response = await fetch('/api/getTable');
+
+      let jsonR = await response.json();
+
+      //const { data: tableData, error: greetingError } = useSWR('/api/getTable', fetcher);
+
+      if (jsonR != undefined)
+      {
+          const users: User[] = jsonR.map((offer: User) => ({
+            OfferingID: offer.OfferingID,
+            OfferingName: offer.OfferingName,
+            Price: offer.Price
+        }));
+
+        return Promise.resolve(users);
+      }
+      else
+      {
+        return Promise.resolve(fakeData);
+      }
+
+
     },
     refetchOnWindowFocus: false,
   });
@@ -280,6 +270,14 @@ function useUpdateUsers() {
     mutationFn: async (users: User[]) => {
       //send api update request here
       await new Promise((resolve) => setTimeout(resolve, 1000)); //fake api call
+      console.log("Users");
+      console.log(users);
+
+
+      // console.log("Data");
+      // console.log(queryClient.getQueryData(['users']));
+      
+
       return Promise.resolve();
     },
     //client side optimistic update
@@ -288,7 +286,9 @@ function useUpdateUsers() {
         ['users'],
         (prevUsers: any) =>
           prevUsers?.map((user: User) => {
-            const newUser = newUsers.find((u) => u.id === user.id);
+            const newUser = newUsers.find((u) => u.OfferingID === user.OfferingID);
+
+
             return newUser ? newUser : user;
           }),
       );
@@ -301,17 +301,17 @@ function useUpdateUsers() {
 function useDeleteUser() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (userId: string) => {
+    mutationFn: async (userId: number) => {
       //send api update request here
       await new Promise((resolve) => setTimeout(resolve, 1000)); //fake api call
       return Promise.resolve();
     },
     //client side optimistic update
-    onMutate: (userId: string) => {
+    onMutate: (userId: number) => {
       queryClient.setQueryData(
         ['users'],
         (prevUsers: any) =>
-          prevUsers?.filter((user: User) => user.id !== userId),
+          prevUsers?.filter((user: User) => user.OfferingID !== userId),
       );
     },
     // onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }), //refetch users after mutation, disabled for demo
@@ -342,10 +342,8 @@ const validateEmail = (email: string) =>
 
 function validateUser(user: User) {
   return {
-    firstName: !validateRequired(user.firstName)
-      ? 'First Name is Required'
-      : '',
-    lastName: !validateRequired(user.lastName) ? 'Last Name is Required' : '',
-    email: !validateEmail(user.email) ? 'Incorrect Email Format' : '',
+    OfferingID: '',
+    OfferingName:  '',
+    Price:  '',
   };
 }
