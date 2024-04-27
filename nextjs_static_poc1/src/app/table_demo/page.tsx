@@ -10,6 +10,11 @@ import {useRef, useEffect, createRef} from 'react'
 
 import { createTheme, MantineProvider } from '@mantine/core';
 
+import '@mantine/core/styles.css';
+import '@mantine/dates/styles.css'; //if using mantine date picker features
+import 'mantine-react-table/styles.css'; //make sure MRT styles were imported in your app root (once)
+
+
 import Example from './TS';
 
 
