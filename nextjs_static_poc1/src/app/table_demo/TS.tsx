@@ -110,7 +110,25 @@ const Example = () => {
               ...validationErrors,
               [cell.id]: validationError,
             });
-            setEditedUsers({ ...editedUsers, [row.id]: row.original });
+            // console.log("ROW ROW")
+            // console.log();
+            let combined:any = row._valuesCache;
+
+            let orRow: any = row.original
+
+            for (const key in orRow) {
+              if (orRow.hasOwnProperty(key)) { // Check to make sure the property is not from the prototype chain
+                const value:any = orRow[key];
+                
+                if (!(key in combined))
+                {
+                  combined[key] = value;
+                }
+                
+              }
+            }
+
+            setEditedUsers({ ...editedUsers, [row.id]: combined });
           },
         }),
       },
@@ -129,7 +147,24 @@ const Example = () => {
               ...validationErrors,
               [cell.id]: validationError,
             });
-            setEditedUsers({ ...editedUsers, [row.id]: row.original });
+
+            let combined:any = row._valuesCache;
+
+            let orRow: any = row.original
+
+            for (const key in orRow) {
+              if (orRow.hasOwnProperty(key)) { // Check to make sure the property is not from the prototype chain
+                const value:any = orRow[key];
+                
+                if (!(key in combined))
+                {
+                  combined[key] = value;
+                }
+                
+              }
+            }
+
+            setEditedUsers({ ...editedUsers, [row.id]: combined });
           },
         }),
       }
@@ -157,13 +192,13 @@ const Example = () => {
     },
     onCreatingRowCancel: () => setValidationErrors({}),
     onCreatingRowSave: handleCreateUser,
-    // renderRowActions: ({ row }) => (
-    //   <Tooltip label="Delete">
-    //     <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
-    //       <IconTrash />
-    //     </ActionIcon>
-    //   </Tooltip>
-    // ),
+    renderRowActions: ({ row }) => (
+      <Tooltip label="Delete">
+        <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
+          <IconTrash />
+        </ActionIcon>
+      </Tooltip>
+    ),
     renderBottomToolbarCustomActions: () => (
       <Button
         color="blue"
@@ -177,21 +212,21 @@ const Example = () => {
         Save
       </Button>
     ),
-    // renderTopToolbarCustomActions: ({ table }) => (
-    //   <Button
-    //     onClick={() => {
-    //       table.setCreatingRow(true); //simplest way to open the create row modal with no default values
-    //       //or you can pass in a row object to set default values with the `createRow` helper function
-    //       // table.setCreatingRow(
-    //       //   createRow(table, {
-    //       //     //optionally pass in default values for the new row, useful for nested data or other complex scenarios
-    //       //   }),
-    //       // );
-    //     }}
-    //   >
-    //     Create New User
-    //   </Button>
-    // ),
+    renderTopToolbarCustomActions: ({ table }) => (
+      <Button
+        onClick={() => {
+          table.setCreatingRow(true); //simplest way to open the create row modal with no default values
+          //or you can pass in a row object to set default values with the `createRow` helper function
+          // table.setCreatingRow(
+          //   createRow(table, {
+          //     //optionally pass in default values for the new row, useful for nested data or other complex scenarios
+          //   }),
+          // );
+        }}
+      >
+        Create New Offering
+      </Button>
+    ),
     state: {
       isLoading: isLoadingUsers,
       isSaving: isCreatingUser || isUpdatingUser || isDeletingUser,
@@ -263,6 +298,20 @@ function useGetUsers() {
   });
 }
 
+function updateSQLTable(data: any)
+{
+  console.log(data);
+  if (data != undefined && data.length != 0)
+  {
+    for (let j = 0; j < data.length; j++)
+    {
+      console.log("test1")
+      console.log(data[j])
+      fetch('/api/insertTable', {method: "POST", body: JSON.stringify(data[j])});
+    }
+  }
+}
+
 //UPDATE hook (put users in api)
 function useUpdateUsers() {
   const queryClient = useQueryClient();
@@ -272,6 +321,8 @@ function useUpdateUsers() {
       await new Promise((resolve) => setTimeout(resolve, 1000)); //fake api call
       console.log("Users");
       console.log(users);
+
+      updateSQLTable(users);
 
 
       // console.log("Data");
