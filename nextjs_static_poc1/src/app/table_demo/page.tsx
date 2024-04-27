@@ -21,7 +21,8 @@ import {
   useMantineReactTable,
 } from 'mantine-react-table';
 import { useMantineColorScheme } from '@mantine/core';
-export type Person = {
+
+type Person = {
   firstName: string;
   lastName: string;
   address: string;
@@ -29,7 +30,7 @@ export type Person = {
   state: string;
 };
 
-export const data = [
+const data = [
   {
     firstName: 'Wava',
     lastName: 'Hoppe',
