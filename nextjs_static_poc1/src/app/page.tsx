@@ -9,14 +9,11 @@ export default function Home() {
         <div>Azure Static Web App (SWA) / NextJS / React POC</div>
         <div>Routes:</div>
 
-        <div className="flex">
-          <div>Matt's Page Demo1: </div>
-          <div><Button className="ml-2" href="/matt_page" color="primary" variant="faded" as={Link}>Enter</Button></div>
-        </div>
-
-        <div className="flex">
+        <div className="grid grid-cols-[max-content,auto] gap-2 items-center">
+          <div>Matt's Page Demo1:</div>
+          <div><Button href="/matt_page" color="secondary" variant="faded" as={Link}>Enter</Button></div>
           <div>Jacob's Table 1:</div>
-          <div><Button className="ml-2" href="/table_demo" color="primary" variant="faded" as={Link}>Enter</Button></div>
+          <div><Button href="/table_demo" color="secondary" variant="faded" as={Link}>Enter</Button></div>
         </div>
 
         {/* <div>Eric's Playgroud:
