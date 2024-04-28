@@ -1,16 +1,26 @@
-'use client';
-import type { Metadata } from "next";
+// app/layout.tsx
+'use client'
+
 import { Inter } from "next/font/google";
 import "./globals.css";
+
+/* ------------------------------------------------ */
+/* Mantime specific imports */
+
+// core styles are required for all packages
+import '@mantine/core/styles.css';
+
+// other css files are required only if
+// you are using components from the corresponding package
+// import '@mantine/dates/styles.css';
+// import '@mantine/dropzone/styles.css';
+// import '@mantine/code-highlight/styles.css';
+// ...
+/* ------------------------------------------------ */
 
 const inter = Inter({ subsets: ["latin"] });
 
 import {Providers} from "./providers";
-
-// export const metadata: Metadata = {
-//   title: "C-Level Analytics",
-//   description: "C-Level Analytics Web Apps",
-// };
 
 export default function RootLayout({
   children,
@@ -19,9 +29,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark text-foreground bg-background">
+      <head>
+        <meta name="og:title" content="C-Level Analytics"/>
+        <meta name="description" content="C-Level Analytics Web Apps" />
+      </head>
+      <body className={inter.className}>
       <Providers>
-      <body className={inter.className}>{children}</body>
+      {children}
       </Providers>
+      </body>
     </html>
   );
 }

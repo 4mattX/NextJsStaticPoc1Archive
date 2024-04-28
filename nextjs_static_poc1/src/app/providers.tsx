@@ -1,12 +1,25 @@
 // app/providers.tsx
 'use client';
 
-import {NextUIProvider} from '@nextui-org/react'
+import {NextUIProvider} from '@nextui-org/react';
+import { useRouter } from 'next/navigation';
+import { MantineProvider} from '@mantine/core';
+
+// Mantine theme override.
+//// const theme = createTheme({
+////   /** Put your mantine theme override here */
+//// });
 
 export function Providers({children}: { children: React.ReactNode }) {
+  
+  const router = useRouter();
+
   return (
-    <NextUIProvider>
-      {children}
-    </NextUIProvider>
+
+    <MantineProvider>
+      <NextUIProvider navigate={router.push}>
+        {children}
+      </NextUIProvider>
+    </MantineProvider>
   )
 }
