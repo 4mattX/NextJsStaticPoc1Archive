@@ -30,6 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark text-foreground bg-background">
       <head>
+        <title>C-Level Analytics</title>
         <meta name="og:title" content="C-Level Analytics"/>
         <meta name="description" content="C-Level Analytics Web Apps" />
       </head>
