@@ -10,9 +10,9 @@ export default function Home() {
         <div>Routes:</div>
 
         <div className="grid grid-cols-[max-content,auto] gap-2 items-center">
-          <div>Matt's Page Demo1:</div>
+          <div>Matt&apos;s Page Demo1:</div>
           <div><Button href="/matt_page" color="secondary" variant="faded" as={Link}>Enter</Button></div>
-          <div>Jacob's Table 1:</div>
+          <div>Jacob&apos;s Table 1:</div>
           <div><Button href="/table_demo" color="secondary" variant="faded" as={Link}>Enter</Button></div>
         </div>
 
