@@ -3,7 +3,10 @@
 
 import {NextUIProvider} from '@nextui-org/react';
 import { useRouter } from 'next/navigation';
-import { MantineProvider} from '@mantine/core';
+import {
+  MantineProvider,
+  ColorSchemeScript
+} from '@mantine/core';
 
 // Mantine theme override.
 //// const theme = createTheme({
@@ -15,11 +18,13 @@ export function Providers({children}: { children: React.ReactNode }) {
   const router = useRouter();
 
   return (
-
-    <MantineProvider>
+    <>
+    <ColorSchemeScript defaultColorScheme="auto"/>
+    <MantineProvider defaultColorScheme="auto">
       <NextUIProvider navigate={router.push}>
         {children}
       </NextUIProvider>
     </MantineProvider>
+    </>
   )
 }
