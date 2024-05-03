@@ -64,18 +64,27 @@ const CardContainer = ({ cards }: CardContainerProps) => {
     setAngle(angle + shortestRotation);
   };
 
+  const handleMouseMoveEvent = useRef(handleMouseMove);
+  const handleMouseUpEvent = useRef(handleMouseUp);
+
+  // Update refs on each render
   useEffect(() => {
-    const handleMouseMoveEvent = (e: MouseEvent) => handleMouseMove(e);
-    const handleMouseUpEvent = () => handleMouseUp();
+    handleMouseMoveEvent.current = handleMouseMove;
+    handleMouseUpEvent.current = handleMouseUp;
+  });
+
+  useEffect(() => {
+    const handleMouseMoveEventLocal = handleMouseMoveEvent.current;
+    const handleMouseUpEventLocal = handleMouseUpEvent.current;
 
     if (dragging) {
-      window.addEventListener('mousemove', handleMouseMoveEvent);
-      window.addEventListener('mouseup', handleMouseUpEvent);
+      window.addEventListener('mousemove', handleMouseMoveEventLocal);
+      window.addEventListener('mouseup', handleMouseUpEventLocal);
     }
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMoveEvent);
-      window.removeEventListener('mouseup', handleMouseUpEvent);
+      window.removeEventListener('mousemove', handleMouseMoveEventLocal);
+      window.removeEventListener('mouseup', handleMouseUpEventLocal);
     };
   }, [dragging, angle]);
 
