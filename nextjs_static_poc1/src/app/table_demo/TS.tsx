@@ -53,17 +53,14 @@ function simpleHash(s1: string, s2: string): number {
 
 function deleteFromSQLTable(id: any)
 {
-
-  fetch('/api/deleteFromTable', {method: "POST", body: JSON.stringify({id: id})});
+  const requestText = '/api/deleteFromTable?id=' + JSON.stringify(id);
+  fetch(requestText, {method: 'POST'});
 }
 
 const Example = () => {
   const [validationErrors, setValidationErrors] = useState<
     Record<string, string | undefined>
   >({});
-
-  console.log("Deleting item");
-  deleteFromSQLTable(0);
 
   //keep track of rows that have been edited
   const [editedUsers, setEditedUsers] = useState<Record<string, User>>({});
@@ -226,13 +223,13 @@ const Example = () => {
     },
     onCreatingRowCancel: () => setValidationErrors({}),
     onCreatingRowSave: handleCreateUser,
-    // renderRowActions: ({ row }) => (
-    //   <Tooltip label="Delete">
-    //     <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
-    //       <IconTrash />
-    //     </ActionIcon>
-    //   </Tooltip>
-    // ),
+    renderRowActions: ({ row }) => (
+      <Tooltip label="Delete">
+        <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
+          <IconTrash />
+        </ActionIcon>
+      </Tooltip>
+    ),
     renderBottomToolbarCustomActions: () => (
       <Button
         color="blue"
@@ -290,12 +287,11 @@ function useCreateUser() {
       // IDs not flowing in
       newObject["OfferingID"] = simpleHash(newObject.OfferingName, String(newObject.Price));
 
+      console.log("Newq object:");
+      console.log(newObject);
+
       updateSQLTable([newObject]);
 
-      return Promise.resolve();
-    },
-    //client side optimistic update
-    onMutate: (newUserInfo: User) => {
       // TODO: Fix bug where editing row after adding it makes duplicate
       queryClient.setQueryData(
         ['users'],
@@ -303,11 +299,16 @@ function useCreateUser() {
           [
             ...prevUsers,
             {
-              ...newUserInfo,
-              OfferingID: simpleHash(newUserInfo.OfferingName, String(newUserInfo.Price)),
+              ...newObject,
             },
           ] as User[],
       );
+
+      return Promise.resolve();
+    },
+    //client side optimistic update
+    onMutate: (newUserInfo: User) => {
+      
     },
     //onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }), //refetch users after mutation, disabled for demo
   });
@@ -410,6 +411,7 @@ function useDeleteUser() {
     mutationFn: async (userId: number) => {
       //send api update request here
       await new Promise((resolve) => setTimeout(resolve, 1000)); //fake api call
+      deleteFromSQLTable(userId);
       return Promise.resolve();
     },
     //client side optimistic update
