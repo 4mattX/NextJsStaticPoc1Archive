@@ -53,7 +53,7 @@ function simpleHash(s1: string, s2: string): number {
 
 function deleteFromSQLTable(id: any)
 {
-  const requestText = '/api/deleteFromTable?id=' + JSON.stringify(id);
+  const requestText = '/api/pizzaDemoDeleteFromTable?id=' + JSON.stringify(id);
   fetch(requestText, {method: 'POST'});
 }
 
@@ -320,7 +320,7 @@ function useGetUsers() {
     queryKey: ['users'],
     queryFn: async () => {
       //send api request here
-      const response = await fetch('/api/getTable');
+      const response = await fetch('/api/pizzaDemoGetTable');
 
       let jsonR = await response.json();
 
@@ -363,7 +363,7 @@ function updateSQLTable(data: any)
 
       const { ["mrt-row-actions"]: _, ...newObject } = data[j];
 
-      fetch('/api/insertTable', {method: "POST", body: JSON.stringify(newObject)});
+      fetch('/api/pizzaDemoInsertTable', {method: "POST", body: JSON.stringify(newObject)});
     }
   }
 }
