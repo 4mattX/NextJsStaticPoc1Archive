@@ -46,3 +46,25 @@ app.http('insertTable', {
     extraOutputs: [sqlOutput],
     handler: insertTable
 });
+
+const sqlDeleteInput = input.sql({
+    commandText: 'DeleteOffering',
+    commandType: 'StoredProcedure',
+    parameters: '@Id={Query.id}',
+    connectionStringSetting: 'SqlConnectionString',
+});
+
+export async function deleteFromTable(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
+    context.log('HTTP trigger and SQL input binding function processed a request.');
+    const toDoItems = context.extraInputs.get(sqlInput);
+    return {
+        jsonBody: toDoItems,
+    };
+}
+
+app.http('deleteFromTable', {
+    methods: ['POST'],
+    authLevel: 'anonymous',
+    extraInputs: [sqlDeleteInput],
+    handler: deleteFromTable,
+});

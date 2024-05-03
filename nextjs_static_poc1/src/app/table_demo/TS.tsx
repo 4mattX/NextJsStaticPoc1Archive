@@ -27,10 +27,44 @@ const fetcher = async (url: string): Promise<string> => {
   return response.json();
 };
 
+function simpleHash(s1: string, s2: string): number {
+  // Combine the two strings
+  const combined = s1 + s2;
+  
+  // Variable to hold the hash
+  let hash = 0;
+  
+  // If the string is empty, return 0
+  if (combined.length === 0) return hash;
+  
+  // Iterate over each character in the string
+  for (let i = 0; i < combined.length; i++) {
+      // Get the character code.
+      const char = combined.charCodeAt(i);
+      
+      // Update the hash
+      hash = (hash << 5) - hash + char;
+      // Convert to 32bit integer
+      hash |= 0;
+  }
+  
+  return hash;
+}
+
+function deleteFromSQLTable(id: any)
+{
+
+  fetch('/api/deleteFromTable', {method: "POST", body: JSON.stringify({id: id})});
+}
+
 const Example = () => {
   const [validationErrors, setValidationErrors] = useState<
     Record<string, string | undefined>
   >({});
+
+  console.log("Deleting item");
+  deleteFromSQLTable(0);
+
   //keep track of rows that have been edited
   const [editedUsers, setEditedUsers] = useState<Record<string, User>>({});
 
@@ -252,6 +286,9 @@ function useCreateUser() {
       const inUser:any = user;
 
       const { ["mrt-row-actions"]: _, ...newObject } = inUser;
+      // TODO: Fix bug where editing row after adding it makes duplicate
+      // IDs not flowing in
+      newObject["OfferingID"] = simpleHash(newObject.OfferingName, String(newObject.Price));
 
       updateSQLTable([newObject]);
 
@@ -259,6 +296,7 @@ function useCreateUser() {
     },
     //client side optimistic update
     onMutate: (newUserInfo: User) => {
+      // TODO: Fix bug where editing row after adding it makes duplicate
       queryClient.setQueryData(
         ['users'],
         (prevUsers: any) =>
@@ -266,12 +304,12 @@ function useCreateUser() {
             ...prevUsers,
             {
               ...newUserInfo,
-              OfferingID: (Math.floor(Math.random() * 81920) + 1000),
+              OfferingID: simpleHash(newUserInfo.OfferingName, String(newUserInfo.Price)),
             },
           ] as User[],
       );
     },
-    // onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }), //refetch users after mutation, disabled for demo
+    //onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }), //refetch users after mutation, disabled for demo
   });
 }
 
@@ -308,6 +346,10 @@ function useGetUsers() {
   });
 }
 
+//deleteFromTable
+
+
+
 function updateSQLTable(data: any)
 {
   console.log(data);
@@ -317,7 +359,10 @@ function updateSQLTable(data: any)
     {
       console.log("test1")
       console.log(data[j])
-      fetch('/api/insertTable', {method: "POST", body: JSON.stringify(data[j])});
+
+      const { ["mrt-row-actions"]: _, ...newObject } = data[j];
+
+      fetch('/api/insertTable', {method: "POST", body: JSON.stringify(newObject)});
     }
   }
 }
