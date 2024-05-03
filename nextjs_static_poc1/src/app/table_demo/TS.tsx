@@ -27,10 +27,41 @@ const fetcher = async (url: string): Promise<string> => {
   return response.json();
 };
 
+function simpleHash(s1: string, s2: string): number {
+  // Combine the two strings
+  const combined = s1 + s2;
+  
+  // Variable to hold the hash
+  let hash = 0;
+  
+  // If the string is empty, return 0
+  if (combined.length === 0) return hash;
+  
+  // Iterate over each character in the string
+  for (let i = 0; i < combined.length; i++) {
+      // Get the character code.
+      const char = combined.charCodeAt(i);
+      
+      // Update the hash
+      hash = (hash << 5) - hash + char;
+      // Convert to 32bit integer
+      hash |= 0;
+  }
+  
+  return hash;
+}
+
+function deleteFromSQLTable(id: any)
+{
+  const requestText = '/api/pizzaDemoDeleteFromTable?id=' + JSON.stringify(id);
+  fetch(requestText, {method: 'POST'});
+}
+
 const Example = () => {
   const [validationErrors, setValidationErrors] = useState<
     Record<string, string | undefined>
   >({});
+
   //keep track of rows that have been edited
   const [editedUsers, setEditedUsers] = useState<Record<string, User>>({});
 
@@ -192,13 +223,13 @@ const Example = () => {
     },
     onCreatingRowCancel: () => setValidationErrors({}),
     onCreatingRowSave: handleCreateUser,
-    // renderRowActions: ({ row }) => (
-    //   <Tooltip label="Delete">
-    //     <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
-    //       <IconTrash />
-    //     </ActionIcon>
-    //   </Tooltip>
-    // ),
+    renderRowActions: ({ row }) => (
+      <Tooltip label="Delete">
+        <ActionIcon color="red" onClick={() => openDeleteConfirmModal(row)}>
+          <IconTrash />
+        </ActionIcon>
+      </Tooltip>
+    ),
     renderBottomToolbarCustomActions: () => (
       <Button
         color="blue"
@@ -252,26 +283,34 @@ function useCreateUser() {
       const inUser:any = user;
 
       const { ["mrt-row-actions"]: _, ...newObject } = inUser;
+      // TODO: Fix bug where editing row after adding it makes duplicate
+      // IDs not flowing in
+      newObject["OfferingID"] = simpleHash(newObject.OfferingName, String(newObject.Price));
+
+      console.log("Newq object:");
+      console.log(newObject);
 
       updateSQLTable([newObject]);
 
-      return Promise.resolve();
-    },
-    //client side optimistic update
-    onMutate: (newUserInfo: User) => {
+      // TODO: Fix bug where editing row after adding it makes duplicate
       queryClient.setQueryData(
         ['users'],
         (prevUsers: any) =>
           [
             ...prevUsers,
             {
-              ...newUserInfo,
-              OfferingID: (Math.floor(Math.random() * 81920) + 1000),
+              ...newObject,
             },
           ] as User[],
       );
+
+      return Promise.resolve();
     },
-    // onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }), //refetch users after mutation, disabled for demo
+    //client side optimistic update
+    onMutate: (newUserInfo: User) => {
+      
+    },
+    //onSettled: () => queryClient.invalidateQueries({ queryKey: ['users'] }), //refetch users after mutation, disabled for demo
   });
 }
 
@@ -281,7 +320,7 @@ function useGetUsers() {
     queryKey: ['users'],
     queryFn: async () => {
       //send api request here
-      const response = await fetch('/api/getTable');
+      const response = await fetch('/api/pizzaDemoGetTable');
 
       let jsonR = await response.json();
 
@@ -308,6 +347,10 @@ function useGetUsers() {
   });
 }
 
+//deleteFromTable
+
+
+
 function updateSQLTable(data: any)
 {
   console.log(data);
@@ -317,7 +360,10 @@ function updateSQLTable(data: any)
     {
       console.log("test1")
       console.log(data[j])
-      fetch('/api/insertTable', {method: "POST", body: JSON.stringify(data[j])});
+
+      const { ["mrt-row-actions"]: _, ...newObject } = data[j];
+
+      fetch('/api/pizzaDemoInsertTable', {method: "POST", body: JSON.stringify(newObject)});
     }
   }
 }
@@ -365,6 +411,7 @@ function useDeleteUser() {
     mutationFn: async (userId: number) => {
       //send api update request here
       await new Promise((resolve) => setTimeout(resolve, 1000)); //fake api call
+      deleteFromSQLTable(userId);
       return Promise.resolve();
     },
     //client side optimistic update
