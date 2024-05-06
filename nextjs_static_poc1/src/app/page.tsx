@@ -12,10 +12,12 @@ export default function Home() {
         <div className="grid grid-cols-[max-content,auto] gap-2 items-center">
           <div>Matt&apos;s Page Demo1:</div>
           <div><Button href="/matt_page" color="secondary" variant="faded" as={Link}>Enter</Button></div>
-          <div>Jacob&apos;s Table 1:</div>
+          <div>Jacob&apos;s Table Editor 1:</div>
           <div><Button href="/table_demo" color="secondary" variant="faded" as={Link}>Enter</Button></div>
           <div>Eric&apos;s Dbx Table 1:</div>
           <div><Button href="/dbx/view_demo" color="secondary" variant="faded" as={Link}>Enter</Button></div>
+          <div>Jacob&apos;s Dbx Table 1:</div>
+          <div><Button href="/dbx_jacob/view_demo" color="secondary" variant="faded" as={Link}>Enter</Button></div>
         </div>
         </div>
       </div>

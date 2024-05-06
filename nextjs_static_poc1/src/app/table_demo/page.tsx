@@ -61,11 +61,11 @@ export default function Home() {
 
   
 
-  const { data: tableData, error: greetingError } = useSWR('/api/getTable', fetcher);
+  //const { data: tableData, error: greetingError } = useSWR('/api/getTable', fetcher);
 
 
 
-  console.log(tableData);
+  // console.log(tableData);
 
   console.log("Heelo!");
 
