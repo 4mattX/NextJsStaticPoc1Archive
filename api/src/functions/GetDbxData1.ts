@@ -1,11 +1,11 @@
 import { app, HttpRequest, HttpResponseInit, InvocationContext } from "@azure/functions";
 
+const DATABRICKS_HOST = process.env["DBXHost"];
+const DATABRICKS_TOKEN =  process.env["DBXConnection"];
+const DATABRICKS_SQL_WAREHOUSE_ID = process.env["DBXWarehouse"];
+
 export async function GetDbxData1(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     context.log(`Get databricks command processed request for url "${request.url}"`);
-
-    const DATABRICKS_HOST = "adb-3839994815645190.10.azuredatabricks.net";
-    const DATABRICKS_TOKEN = "dapia561e6afa2414814b3a37faa056d6fab-3";
-    const DATABRICKS_SQL_WAREHOUSE_ID = "568a9f0d86a6ce7f";
 
     const url = `https://${DATABRICKS_HOST}/api/2.0/sql/statements/`;
 
@@ -49,10 +49,6 @@ app.http('GetDbxData1', {
 
 export async function GetDbxDataRewrite(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     context.log(`Get databricks command processed request for url "${request.url}"`);
-
-    const DATABRICKS_HOST = "adb-3839994815645190.10.azuredatabricks.net";
-    const DATABRICKS_TOKEN = "dapia561e6afa2414814b3a37faa056d6fab-3";
-    const DATABRICKS_SQL_WAREHOUSE_ID = "568a9f0d86a6ce7f";
 
     const url = `https://${DATABRICKS_HOST}/api/2.0/sql/statements/`;
 
@@ -104,10 +100,6 @@ app.http('GetDbxDataRewrite', {
 
 export async function GetDbxDataCount(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
     context.log(`Get databricks command processed request for url "${request.url}"`);
-
-    const DATABRICKS_HOST = "adb-3839994815645190.10.azuredatabricks.net";
-    const DATABRICKS_TOKEN = "dapia561e6afa2414814b3a37faa056d6fab-3";
-    const DATABRICKS_SQL_WAREHOUSE_ID = "568a9f0d86a6ce7f";
 
     const url = `https://${DATABRICKS_HOST}/api/2.0/sql/statements/`;
 
