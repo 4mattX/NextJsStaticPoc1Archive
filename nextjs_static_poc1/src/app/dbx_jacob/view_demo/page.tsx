@@ -96,8 +96,9 @@ function BasicWidgetGrid({data}: { data: LineItem[]}) {
     data, //must be memoized or stable (useState, useMemo, defined outside of this component, etc.)
     enablePagination: true,
     autoResetPageIndex: true,
+    enableFullScreenToggle: false,
     onPaginationChange: setPagination, //hoist pagination state to your state when it changes internally
-    state: { pagination }, //pass the pagination state to the table
+    state: { pagination, isFullScreen: true }, //pass the pagination state to the table
   });
 
   return (<MantineReactTable table={table} />);
