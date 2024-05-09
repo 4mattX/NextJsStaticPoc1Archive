@@ -16,6 +16,8 @@ export default function Home() {
           <div><Button href="/table_demo" color="secondary" variant="faded" as={Link}>Enter</Button></div>
           <div>Eric&apos;s Dbx Table 1:</div>
           <div><Button href="/dbx/view_demo" color="secondary" variant="faded" as={Link}>Enter</Button></div>
+          <div>Jacob&apos;s Page Matt Edit Demo1:</div>
+          <div><Button href="/jacob_datacommand_page_edit" color="secondary" variant="faded" as={Link}>Enter</Button></div>
         </div>
         </div>
       </div>
