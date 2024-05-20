@@ -126,8 +126,12 @@ const PipeLineEditor = ({ setCurrentSystem, currentSystem }: {setCurrentSystem: 
 
   const {data, error, isLoading, isValidating} = useSWR('/api/dwcDemoGetRecordTypes?id=' + SystemsList[currentSystem].systemRegistryId, fetcher);
 
+  const {data: modeListData, error: modeListError, isLoading:  modeListIsLoading, isValidating: modeListIsValidating} = useSWR('/api/dwcDemoGetModes?system=dataverse', fetcher);
+
   console.log("Data:")
   console.log(data);
+
+
 
   const [createModeState, setCreateModeState] = useState(false);
 
@@ -168,8 +172,20 @@ const PipeLineEditor = ({ setCurrentSystem, currentSystem }: {setCurrentSystem: 
 
   var recordCount = 0;
 
-  if (!isLoading)
+  if (!isLoading && !modeListIsLoading)
   {
+    const modeData: [ ModeInfo ] = modeListData.map((modeDataLakeData: any) => (
+      {modeName: modeDataLakeData.name, isRunning: false, records: modeDataLakeData.record_types.map((record_type: any) => (
+          {tableName: Object.keys(record_type)[0],
+            loadType: record_type[Object.keys(record_type)[0]].load_type,
+            interval: record_type[Object.keys(record_type)[0]].interval,
+            enabled: record_type[Object.keys(record_type)[0]].enabled}
+        ))
+      }
+    ));
+
+    setModes(modeData);
+
     tableEntries = data.map((table: any) =>
       <><h1>{table["recordType"]}</h1>
         <div className="flex items-center space-x-2">
@@ -234,7 +250,7 @@ const PipeLineEditor = ({ setCurrentSystem, currentSystem }: {setCurrentSystem: 
           </NavbarItem>
       </NavbarContent>
     </Navbar>
-    <main className="p-24 h-screen">
+    <main className="p-24 h-full">
 
     <Card className="flex justify-evenly items-start w-full">
       <CardHeader className="justify-between">
@@ -300,6 +316,7 @@ const PipeLineEditor = ({ setCurrentSystem, currentSystem }: {setCurrentSystem: 
         <Button onClick={handleButtonClick}>+</Button>
       </div>) : null}
       
+      {!isLoading && !modeListIsLoading ? (<>
       <Tabs 
         selectedKey={selected}
         onSelectionChange={setSelected}
@@ -315,7 +332,8 @@ const PipeLineEditor = ({ setCurrentSystem, currentSystem }: {setCurrentSystem: 
       >
         {tabs}
       </Tabs>
-      {!isLoading ? (tableEntries) : (<Spinner />)}
+      {tableEntries}</>) : (<Spinner />)}
+      
       
     </div>  
       </CardBody>
