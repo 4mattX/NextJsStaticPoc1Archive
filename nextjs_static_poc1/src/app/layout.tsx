@@ -17,6 +17,8 @@ import '@mantine/dates/styles.css';
 // import '@mantine/code-highlight/styles.css';
 import 'mantine-react-table/styles.css'; //import MRT styles
 
+import '@mantine/charts/styles.css';
+
 /* ------------------------------------------------ */
 
 const inter = Inter({ subsets: ["latin"] });

@@ -19,8 +19,8 @@ export function Providers({children}: { children: React.ReactNode }) {
 
   return (
     <>
-    <ColorSchemeScript defaultColorScheme="auto"/>
-    <MantineProvider defaultColorScheme="auto">
+    <ColorSchemeScript defaultColorScheme="dark"/>
+    <MantineProvider defaultColorScheme="dark">
       <NextUIProvider navigate={router.push}>
         {children}
       </NextUIProvider>
