@@ -1,9 +1,19 @@
 'use client'
 import React, { useState, useEffect } from 'react';
-import { Grid, TableData, Table, Badge, Button } from '@mantine/core';
+import { Grid, TableData, Table, Badge } from '@mantine/core';
 import { DonutChart } from '@mantine/charts';
 import useSWR from 'swr';
 import { useMemo } from 'react';
+
+import {Accordion, AccordionItem} from "@nextui-org/react";
+
+import {Button} from "@nextui-org/react";
+import {Chip} from "@nextui-org/react";
+
+import {Card, CardHeader, CardBody, CardFooter, Divider, Link, Image} from "@nextui-org/react";
+
+import {Spinner} from "@nextui-org/react";
+
 
 import {
     MantineReactTable,
@@ -42,7 +52,46 @@ type RunInformation = {
     instanceId: string;
   };
 
-export default function Main() {
+function StatusIndicator({status}: {status: string}) {
+
+    return (<>{(status == completedStr ? (<Chip color="success">{status}</Chip>) : (<Chip color="warning">{status}</Chip>))}</>)
+  }
+
+function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
+    return (<Card>
+    <CardHeader className="flex gap-3">
+      <div className="flex flex-col">
+        <p className="text-md">{runInfo.task}</p>
+        <p className="text-small text-default-500">{runInfo.start_time} - {runInfo.end_time}</p>
+      </div>
+    </CardHeader>
+    <Divider/>
+    <CardBody>
+      <p>Sample integration.</p>
+    </CardBody>
+    <Divider/>
+    <CardFooter>
+        <Button>More Details...</Button>
+    </CardFooter>
+  </Card>)
+}
+
+function IntegrationListMenu({}) {
+
+    const styles = {
+        container: {
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          height: '70%', // full viewport height
+          width: '100%',  // full viewport width
+          position: 'absolute',
+        },
+      };
+
+    const truncateSize = 20;
+    const truncate = (input: string) =>
+        input?.length > truncateSize ? `${input.substring(0, truncateSize)}...` : input;
 
     const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher);
 
@@ -56,70 +105,78 @@ export default function Main() {
     {
         console.log(input)
         elements = input.map((element: any) => (
-            {task: element.name, status: element.runtimeStatus, start_time: formatDateToLocal(element.createdTime), end_time: (element.runtimeStatus !== runningStr ? formatDateToLocal(element.lastUpdatedTime) : "-"), instanceId: element.instanceId}
+            {task: element.name, status: element.runtimeStatus, start_time: formatDateToLocal(element.createdTime), end_time: (element.runtimeStatus !== runningStr ? formatDateToLocal(element.lastUpdatedTime) : "Now"), instanceId: element.instanceId}
         ))
     }
-
-    const columns = useMemo<MRT_ColumnDef<RunInformation>[]>(
-        () => [
-            {
-                accessorKey: 'task',
-                header: 'Task',
-            },
-            {
-                accessorKey: 'status',
-                header: 'Status',
-            }
-        ],
-        [],
-      );
     
     
     //const response = fetch('/api/functionMonitorTest');
     //console.log("Test")
+
     const rows = elements.map((element: any) => (
-        <Table.Tr key={element.instanceId}>
-            <Table.Td>{element.task}</Table.Td>
-            <Table.Td>
-            {(element.status == completedStr ? (<Badge
-            size="xl"
-            variant="gradient"
-            gradient={{ from: 'teal', to: 'green', deg: 132 }}
-            >
-            {element.status}
-            </Badge>) : (<Badge
-            size="xl"
-            variant="gradient"
-            gradient={{ from: 'yellow', to: 'orange', deg: 133 }}
-            >
-            {element.status}
-            </Badge>))}
-                
-            </Table.Td>
-            <Table.Td>{element.start_time}</Table.Td>
-            <Table.Td>{element.end_time}</Table.Td>
-            <Table.Td><Button variant="filled">More Details...</Button></Table.Td>
-        </Table.Tr>
+        <AccordionItem key={element.instanceId} aria-label={element.task} title={<>{truncate(element.task)} <Chip>{element.start_time}</Chip> <StatusIndicator status={element.status} /></>}>
+            <IntegrationCard runInfo={element} />
+        </AccordionItem>
         ));
 
+    if (isLoading)
+    {
+        return (
+            <div style={styles.container}>
+                <Spinner label="Loading..." color="default" labelColor="foreground"/>
+            </div>
+        );
+    }
+    else
+    {
         return (
             <>
-            <Table.ScrollContainer minWidth={250}>
-            <Table>
-            <Table.Thead>
-                <Table.Tr>
-                <Table.Th>Task</Table.Th>
-                <Table.Th>Status</Table.Th>
-                <Table.Th>Start Time ({Intl.DateTimeFormat().resolvedOptions().timeZone})</Table.Th>
-                <Table.Th>End Time ({Intl.DateTimeFormat().resolvedOptions().timeZone})</Table.Th>
-                <Table.Th></Table.Th>
-                </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>{rows}</Table.Tbody>
-            </Table>
-        </Table.ScrollContainer>
+            <Accordion>
+                {rows}
+            </Accordion>
             </>
         );
+    }
+}
+
+export default function Main() {
+
+    return (<IntegrationListMenu/>)
+    
+
+    
+        // const rows = elements.map((element: any) => (
+        //     <Table.Tr key={element.instanceId}>
+        //         <Table.Td>{element.task}</Table.Td>
+        //         <Table.Td>
+        //         <StatusIndicator status={element.status} />
+        //         </Table.Td>
+        //         <Table.Td>{element.start_time}</Table.Td>
+        //         <Table.Td>{element.end_time}</Table.Td>
+        //         <Table.Td><Button>More Details...</Button></Table.Td>
+        //     </Table.Tr>
+        //     ));
+    
+        //     return (
+        //         <>
+        //         <Table.ScrollContainer minWidth={250}>
+        //         <Table>
+        //         <Table.Thead>
+        //             <Table.Tr>
+        //             <Table.Th>Task</Table.Th>
+        //             <Table.Th>Status</Table.Th>
+        //             <Table.Th>Start Time ({Intl.DateTimeFormat().resolvedOptions().timeZone})</Table.Th>
+        //             <Table.Th>End Time ({Intl.DateTimeFormat().resolvedOptions().timeZone})</Table.Th>
+        //             <Table.Th></Table.Th>
+        //             </Table.Tr>
+        //         </Table.Thead>
+        //         <Table.Tbody>{rows}</Table.Tbody>
+        //         </Table>
+        //     </Table.ScrollContainer>
+        //         </>
+        //     );
+    //    }
+    
 
         // const table = useMantineReactTable({
         //     columns,
