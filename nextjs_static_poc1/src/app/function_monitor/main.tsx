@@ -127,6 +127,12 @@ function IntegrationListMenu({}) {
             </div>
         );
     }
+    else if (error)
+    {
+      return (<div style={styles.container}>
+          There was an error loading the information. Please contact the C-Level Analytics team.
+          </div>)
+    }
     else
     {
         return (
