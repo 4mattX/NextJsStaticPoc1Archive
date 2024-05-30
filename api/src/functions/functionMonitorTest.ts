@@ -24,7 +24,7 @@ export async function functionMonitorTest(request: HttpRequest, context: Invocat
     //const url = "https://durablefunctionappbase-monitor.azurewebsites.net/durable-functions-monitor/a/p/i/--DFDurableFunctionAppBase/orchestrations('7d10606a-a3db-4127-adf3-de0945be526d')/history?$top=200&$skip=0?code=8fPrMri5ISyim0SGObhMK2hbt4mLdrqcC9obi0_beK7dAzFugnuNPQ==";
 
     const credential = new DefaultAzureCredential({
-        managedIdentityClientId: "2e80525e-ffad-4091-8450-9090c0805032",
+        managedIdentityClientId: "16288de6-9a6d-47c5-9999-3a463a776dd1",
         tenantId: "bcc14fea-8629-4e5e-9dee-ff4488d236c1"
       });
     
