@@ -16,6 +16,8 @@ import {Spinner} from "@nextui-org/react";
 
 import {Code} from "@nextui-org/code";
 
+import { Properties } from 'csstype';
+
 
 import {
     MantineReactTable,
@@ -161,7 +163,7 @@ function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
 
 function IntegrationListMenu({}) {
 
-    const styles = {
+    const styles: { container: Properties<string | number> } = {
         container: {
           display: 'flex',
           justifyContent: 'center',
