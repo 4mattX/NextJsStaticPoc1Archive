@@ -76,9 +76,7 @@ function formatMSAsTime(timeMS: number): string {
 }
 
 const TimeSince = ({ startDate, endDate, isEndDateNow }: {startDate: Date, endDate: Date, isEndDateNow: boolean}) => {
-  if (isEndDateNow)
-  {
-    const [seconds, setSeconds] = useState(0);
+  const [seconds, setSeconds] = useState(0);
 
     useEffect(() => {
       const calculateSecondsPassed = () => {
@@ -95,7 +93,9 @@ const TimeSince = ({ startDate, endDate, isEndDateNow }: {startDate: Date, endDa
       // Cleanup interval on component unmount
       return () => clearInterval(interval);
     }, [startDate]);
-
+  
+  if (isEndDateNow)
+  {
     return (
         <>{formatMSAsTime(seconds)}</>
     );
