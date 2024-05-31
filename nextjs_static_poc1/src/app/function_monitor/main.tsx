@@ -14,12 +14,15 @@ import {Card, CardHeader, CardBody, CardFooter, Divider, Link, Image} from "@nex
 
 import {Spinner} from "@nextui-org/react";
 
+import {Code} from "@nextui-org/code";
+
 
 import {
     MantineReactTable,
     useMantineReactTable,
     type MRT_ColumnDef,
   } from 'mantine-react-table';
+import { run } from 'node:test';
 
 // export const data = [
 // { name: 'USA', value: 400, color: 'indigo.6' },
@@ -36,13 +39,75 @@ const fetcher = async (url: string): Promise<string> => {
 const runningStr = "Running";
 const completedStr = "Completed";
 
-function formatDateToLocal(date: any): any {
-    var utc = new Date(date);
-    var offset = utc.getTimezoneOffset();
+function UTCStrToLocal(date: any): any {
+  var utc = new Date(date);
+  var offset = utc.getTimezoneOffset();
 
-    var local = new Date(utc.getTime() + offset * 60000);
+  var local = new Date(utc.getTime() + offset * 60000);
+
+  return local;
+}
+
+function formatDateToLocal(date: any): any {
+    var local = UTCStrToLocal(date);
     return local.toLocaleDateString("en-US", { hour: 'numeric', minute: 'numeric', hour12: true });
 }
+
+function formatMSAsTime(timeMS: number): string {
+  const seconds = Math.floor((timeMS / 1000) % 60);
+  const minutes = Math.floor((timeMS / (1000 * 60)) % 60);
+  const hours = Math.floor((timeMS / (1000 * 60 * 60)) % 24);
+  const days = Math.floor(timeMS / (1000 * 60 * 60 * 24));
+
+  const timeComponents: string[] = [];
+
+  if (days > 0) {
+      timeComponents.push(`${days} day${days !== 1 ? 's' : ''}`);
+  }
+  if (hours > 0) {
+      timeComponents.push(`${hours} hour${hours !== 1 ? 's' : ''}`);
+  }
+  if (minutes > 0) {
+      timeComponents.push(`${minutes} minute${minutes !== 1 ? 's' : ''}`);
+  }
+  timeComponents.push(`${seconds} second${seconds !== 1 ? 's' : ''}`);
+
+  return timeComponents.join(', ') || '0 seconds';
+}
+
+const TimeSince = ({ startDate, endDate, isEndDateNow }: {startDate: Date, endDate: Date, isEndDateNow: boolean}) => {
+  if (isEndDateNow)
+  {
+    const [seconds, setSeconds] = useState(0);
+
+    useEffect(() => {
+      const calculateSecondsPassed = () => {
+        const now = new Date();
+        const difference = now.getTime() - startDate.getTime();
+        setSeconds(difference);
+      };
+
+      // Calculate initially
+      calculateSecondsPassed();
+
+      const interval = setInterval(calculateSecondsPassed, 1000);
+
+      // Cleanup interval on component unmount
+      return () => clearInterval(interval);
+    }, [startDate]);
+
+    return (
+        <>{formatMSAsTime(seconds)}</>
+    );
+  }
+  else
+  {
+    return (
+      <>{formatMSAsTime(endDate.getTime() - startDate.getTime())}</>
+    );
+  }
+  
+};
 
 type RunInformation = {
     task: string;
@@ -50,6 +115,7 @@ type RunInformation = {
     start_time: string;
     end_time: string;
     instanceId: string;
+    fullElement: any;
   };
 
 function StatusIndicator({status}: {status: string}) {
@@ -58,6 +124,17 @@ function StatusIndicator({status}: {status: string}) {
   }
 
 function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
+    const [seconds, setSeconds] = useState(0);
+
+    useEffect(() => {
+      const interval = setInterval(() => {
+        setSeconds(prevSeconds => prevSeconds + 1);
+      }, 1000);
+  
+      // Cleanup interval on component unmount
+      return () => clearInterval(interval);
+    }, []);
+
     return (<Card>
     <CardHeader className="flex gap-3">
       <div className="flex flex-col">
@@ -66,12 +143,18 @@ function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
       </div>
     </CardHeader>
     <Divider/>
-    <CardBody>
-      <p>Sample integration.</p>
-    </CardBody>
     <Divider/>
     <CardFooter>
+        <Accordion>
+      <AccordionItem key="1" aria-label="Run Information" subtitle="Press to expand" title="Run Information">
+      <div className="flex flex-col gap-5">
+        <p>Run Status: <StatusIndicator status={runInfo.status}></StatusIndicator></p>
+        <p>Instance ID: <Code>{runInfo.instanceId}</Code></p>
+        <p>Run time: <TimeSince isEndDateNow={runInfo.end_time == "Now"} startDate={UTCStrToLocal(runInfo.fullElement.createdTime)} endDate={UTCStrToLocal(runInfo.fullElement.lastUpdatedTime)}></TimeSince></p>
         <Button>More Details...</Button>
+        </div>
+      </AccordionItem>
+    </Accordion>
     </CardFooter>
   </Card>)
 }
@@ -98,14 +181,21 @@ function IntegrationListMenu({}) {
     const input: any = data;
 
     var elements: [ RunInformation ] = [
-        { task: "Orchestrate", status: "running", start_time: '5-15-2024 8:06 PM', end_time: '-', instanceId: '' }
+        { task: "Orchestrate", status: "running", start_time: '5-15-2024 8:06 PM', end_time: '-', instanceId: '', fullElement: {} }
       ];
 
     if (!isLoading && input != undefined)
     {
         console.log(input)
         elements = input.map((element: any) => (
-            {task: element.name, status: element.runtimeStatus, start_time: formatDateToLocal(element.createdTime), end_time: (element.runtimeStatus !== runningStr ? formatDateToLocal(element.lastUpdatedTime) : "Now"), instanceId: element.instanceId}
+            {
+              task: element.name,
+              status: element.runtimeStatus,
+              start_time: formatDateToLocal(element.createdTime),
+              end_time: (element.runtimeStatus !== runningStr ? formatDateToLocal(element.lastUpdatedTime) : "Now"),
+              instanceId: element.instanceId,
+              fullElement: element
+            }
         ))
     }
     
@@ -115,7 +205,7 @@ function IntegrationListMenu({}) {
 
     const rows = elements.map((element: any) => (
         <AccordionItem key={element.instanceId} aria-label={element.task} title={<>{truncate(element.task)} <Chip>{element.start_time}</Chip> <StatusIndicator status={element.status} /></>}>
-            <IntegrationCard runInfo={element} />
+            <IntegrationCard runInfo={element}/>
         </AccordionItem>
         ));
 

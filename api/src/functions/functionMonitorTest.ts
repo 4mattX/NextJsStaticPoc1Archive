@@ -23,16 +23,16 @@ export async function functionMonitorTest(request: HttpRequest, context: Invocat
 
     //const url = "https://durablefunctionappbase-monitor.azurewebsites.net/durable-functions-monitor/a/p/i/--DFDurableFunctionAppBase/orchestrations('7d10606a-a3db-4127-adf3-de0945be526d')/history?$top=200&$skip=0?code=8fPrMri5ISyim0SGObhMK2hbt4mLdrqcC9obi0_beK7dAzFugnuNPQ==";
 
-    const credential = new DefaultAzureCredential({
-        managedIdentityClientId: "16288de6-9a6d-47c5-9999-3a463a776dd1",
-        tenantId: "bcc14fea-8629-4e5e-9dee-ff4488d236c1"
-      });
+    const credential = new DefaultAzureCredential();
     
     console.log("Credential:");
-    const token: any = await credential.getToken("https://graph.microsoft.com/.default");
+    const token: any = await credential.getToken("api://03309f8f-b6cb-4a57-aa0a-80e8f11d4906/.default");
     console.log(token);
 
-    const headers: any = {'x-dfm-xsrf-token': "abc", "Cookie": "x-dfm-xsrf-token=abc;", 'Authorization': "Bearer " + token.token}
+    const headers: any = {'x-dfm-xsrf-token': "abc",
+        "Cookie": "x-dfm-xsrf-token=abc;",
+        'Authorization': "Bearer " + token.token,
+        "User-Agent": "DurableFunctionsMonitorIsolated-Standalone"}
 
     const url = "https://durablefunctionappbase-monitor.azurewebsites.net/a/p/i/--DFDurableFunctionAppBase/orchestrations?$top=50&$filter=createdTime%20ge%20%272024-05-21T19:17:09.554Z%27%20and%20createdTime%20le%20%272024-05-22T20:52:42.997Z%27&$skip=0"
 
