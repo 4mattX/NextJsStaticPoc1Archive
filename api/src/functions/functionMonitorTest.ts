@@ -30,24 +30,27 @@ export async function functionMonitorTest(request: HttpRequest, context: Invocat
     console.log(token);
 
     const headers: any = {'x-dfm-xsrf-token': "abc",
-        "Cookie": "x-dfm-xsrf-token=abc;",
+        "Cookie": "x-dfm-xsrf-token=abc",
         'Authorization': "Bearer " + token.token,
-        "User-Agent": "DurableFunctionsMonitorIsolated-Standalone"}
+        "UserAgent": "DurableFunctionsMonitorIsolated-Standalone"};
 
-    const url = "https://durablefunctionappbase-monitor.azurewebsites.net/a/p/i/--DFDurableFunctionAppBase/orchestrations?$top=50&$filter=createdTime%20ge%20%272024-05-21T19:17:09.554Z%27%20and%20createdTime%20le%20%272024-05-22T20:52:42.997Z%27&$skip=0"
+    console.log("Headers:")
+    console.log(headers);
+
+    const url = "https://durablefunctionappbase-monitor.azurewebsites.net/a/p/i/--DFDurableFunctionAppBase/about"
 
 
 
-    //const response = await fetch(url, {method: "GET", headers: headers});
+    const response = await fetch(url, {method: "GET", headers: headers});
 
         // const response = await fetch(url,
     // {method: "GET", headers: headers});
     //console.log(response);
 
-    const response = await axios.request({
-        url: url,
-        method: "GET", headers: headers
-    });
+    // const response = await axios.request({
+    //     url: url,
+    //     method: "GET", headers: headers
+    // });
     console.log(response);
 
 

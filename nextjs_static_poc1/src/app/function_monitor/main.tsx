@@ -1,6 +1,5 @@
 'use client'
 import React, { useState, useEffect } from 'react';
-import { Grid, TableData, Table, Badge } from '@mantine/core';
 import { DonutChart } from '@mantine/charts';
 import useSWR from 'swr';
 import { useMemo } from 'react';
@@ -17,6 +16,9 @@ import {Spinner} from "@nextui-org/react";
 import {Code} from "@nextui-org/code";
 
 import { Properties } from 'csstype';
+
+import {Table, TableHeader, TableColumn, TableBody, TableRow, TableCell} from "@nextui-org/react";
+
 
 
 import {
@@ -153,6 +155,37 @@ function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
         <p>Run Status: <StatusIndicator status={runInfo.status}></StatusIndicator></p>
         <p>Instance ID: <Code>{runInfo.instanceId}</Code></p>
         <p>Run time: <TimeSince isEndDateNow={runInfo.end_time == "Now"} startDate={UTCStrToLocal(runInfo.fullElement.createdTime)} endDate={UTCStrToLocal(runInfo.fullElement.lastUpdatedTime)}></TimeSince></p>
+        
+      <Table aria-label="Example static collection table">
+      <TableHeader>
+        <TableColumn>NAME</TableColumn>
+        <TableColumn>ROLE</TableColumn>
+        <TableColumn>STATUS</TableColumn>
+      </TableHeader>
+      <TableBody>
+        <TableRow key="1">
+          <TableCell>Tony Reichert</TableCell>
+          <TableCell>CEO</TableCell>
+          <TableCell>Active</TableCell>
+        </TableRow>
+        <TableRow key="2">
+          <TableCell>Zoey Lang</TableCell>
+          <TableCell>Technical Lead</TableCell>
+          <TableCell>Paused</TableCell>
+        </TableRow>
+        <TableRow key="3">
+          <TableCell>Jane Fisher</TableCell>
+          <TableCell>Senior Developer</TableCell>
+          <TableCell>Active</TableCell>
+        </TableRow>
+        <TableRow key="4">
+          <TableCell>William Howard</TableCell>
+          <TableCell>Community Manager</TableCell>
+          <TableCell>Vacation</TableCell>
+        </TableRow>
+      </TableBody>
+      </Table>
+        
         <Button>More Details...</Button>
         </div>
       </AccordionItem>
@@ -238,6 +271,8 @@ function IntegrationListMenu({}) {
 }
 
 export default function Main() {
+
+  fetch("/api/functionMonitorTest")
 
     return (<IntegrationListMenu/>)
     
