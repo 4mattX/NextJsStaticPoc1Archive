@@ -211,7 +211,7 @@ function IntegrationListMenu({}) {
     const truncate = (input: string) =>
         input?.length > truncateSize ? `${input.substring(0, truncateSize)}...` : input;
 
-    const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher);
+    const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher, { refreshInterval: 10000 });
 
     const input: any = data;
 
@@ -221,7 +221,6 @@ function IntegrationListMenu({}) {
 
     if (!isLoading && input != undefined)
     {
-        console.log(input)
         elements = input.map((element: any) => (
             {
               task: element.name,
@@ -271,8 +270,6 @@ function IntegrationListMenu({}) {
 }
 
 export default function Main() {
-
-  fetch("/api/functionMonitorTest")
 
     return (<IntegrationListMenu/>)
     
