@@ -9,7 +9,7 @@ import {Accordion, AccordionItem} from "@nextui-org/react";
 import {Button} from "@nextui-org/react";
 import {Chip} from "@nextui-org/react";
 
-import {Card, CardHeader, CardBody, CardFooter, Divider, Link, Image} from "@nextui-org/react";
+import {Card, CardHeader, CardBody, CardFooter, Divider, Image} from "@nextui-org/react";
 
 import {Spinner} from "@nextui-org/react";
 
@@ -19,7 +19,14 @@ import { Properties } from 'csstype';
 
 import {Table, TableHeader, TableColumn, TableBody, TableRow, TableCell} from "@nextui-org/react";
 
+import { BrowserRouter as Router, Route, Routes, Link, useNavigate, useParams } from 'react-router-dom';
 
+import {Tabs, Tab} from "@nextui-org/react";
+
+import { Gantt, Task, EventOption, StylingOption, ViewMode, DisplayOption } from 'gantt-task-react';
+
+
+import "gantt-task-react/dist/index.css";
 
 import {
     MantineReactTable,
@@ -43,7 +50,7 @@ const fetcher = async (url: string): Promise<string> => {
 const runningStr = "Running";
 const completedStr = "Completed";
 
-function UTCStrToLocal(date: any): any {
+function UTCStrToLocal(date: string): Date {
   var utc = new Date(date);
   var offset = utc.getTimezoneOffset();
 
@@ -52,7 +59,7 @@ function UTCStrToLocal(date: any): any {
   return local;
 }
 
-function formatDateToLocal(date: any): any {
+function formatDateToLocal(date: string): string {
     var local = UTCStrToLocal(date);
     return local.toLocaleDateString("en-US", { hour: 'numeric', minute: 'numeric', hour12: true });
 }
@@ -113,6 +120,8 @@ const TimeSince = ({ startDate, endDate, isEndDateNow }: {startDate: Date, endDa
   
 };
 
+const errorMessage = "There was an error loading the information. Please contact the C-Level Analytics team.";
+
 type RunInformation = {
     task: string;
     status: string;
@@ -127,8 +136,112 @@ function StatusIndicator({status}: {status: string}) {
     return (<>{(status == completedStr ? (<Chip color="success">{status}</Chip>) : (<Chip color="warning">{status}</Chip>))}</>)
   }
 
+function HistoryTable({instanceId}: {instanceId: string})
+{
+  const { data, error, isLoading } = useSWR(`/api/getHistory?instance=${instanceId}`, fetcher);
+  if (isLoading)
+  {
+    return (<Spinner label="Loading..." color="default" labelColor="foreground"/>);
+  }
+  else if (error)
+  {
+    return (<>{errorMessage}</>);
+  }
+
+  const input: any = data;
+  if (input != undefined)
+  {
+    var counter = 0;
+    const elements = input.history.map((element: any) => (
+      <TableRow key={counter++}>
+        <TableCell>{formatDateToLocal(element.Timestamp)}</TableCell>
+        <TableCell><Chip>{element.EventType}</Chip></TableCell>
+        <TableCell><Code>{element.Name}</Code></TableCell>
+      </TableRow>
+    ));
+
+    return (
+      <Table aria-label="Example static collection table">
+        <TableHeader>
+          <TableColumn>Time</TableColumn>
+          <TableColumn>Event Type</TableColumn>
+          <TableColumn>Name</TableColumn>
+        </TableHeader>
+        <TableBody>
+          {elements}
+        </TableBody>
+        </Table>
+        );
+  }
+  else
+  {
+    return (<>{errorMessage}</>);
+  }
+  
+}
+
+function GanttChart({instanceId}: {instanceId: string})
+{
+  const { data, error, isLoading } = useSWR(`/api/getHistory?instance=${instanceId}`, fetcher);
+  if (isLoading)
+  {
+    return (<Spinner label="Loading..." color="default" labelColor="foreground"/>);
+  }
+  else if (error)
+  {
+    return (<>{errorMessage}</>);
+  }
+
+  const input: any = data;
+  if (input != undefined)
+  {
+    var counter = 0;
+
+    let tasks: Task[] = [ ];
+
+    for (var i = 0; i < input.history.length; i++)
+    {
+      const currentIndex = input.history[i];
+      console.log(currentIndex)
+      if (currentIndex.EventType == "TaskCompleted")
+      {
+        tasks.push({
+          start: UTCStrToLocal(currentIndex.Timestamp),
+        end: new Date(UTCStrToLocal(currentIndex.Timestamp).getTime() + currentIndex.DurationInMs),
+        name: currentIndex.Name,
+        id: 'Task 0',
+        type:'task',
+        progress: 100,
+        isDisabled: true,
+        styles: { progressColor: '#ffbb54', progressSelectedColor: '#ff9e0d' },
+        })
+      }
+    }
+    if (tasks.length != 0)
+    {
+      return (
+        <Card>
+          <Gantt columnWidth={100} listCellWidth="" viewMode={ViewMode.Hour} tasks={tasks} />
+        </Card>
+          );
+    }
+    else
+    {
+      return (<>{errorMessage}</>);
+    }
+    
+  }
+  else
+  {
+    return (<>{errorMessage}</>);
+  }
+  
+}
+
 function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
     const [seconds, setSeconds] = useState(0);
+
+    let navigate = useNavigate();
 
     useEffect(() => {
       const interval = setInterval(() => {
@@ -138,6 +251,10 @@ function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
       // Cleanup interval on component unmount
       return () => clearInterval(interval);
     }, []);
+
+    const moreDetailsPressed = () => {
+      navigate('/function_monitor/details/' + runInfo.instanceId)
+    }
 
     return (<Card>
     <CardHeader className="flex gap-3">
@@ -152,41 +269,13 @@ function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
         <Accordion>
       <AccordionItem key="1" aria-label="Run Information" subtitle="Press to expand" title="Run Information">
       <div className="flex flex-col gap-5">
-        <p>Run Status: <StatusIndicator status={runInfo.status}></StatusIndicator></p>
-        <p>Instance ID: <Code>{runInfo.instanceId}</Code></p>
-        <p>Run time: <TimeSince isEndDateNow={runInfo.end_time == "Now"} startDate={UTCStrToLocal(runInfo.fullElement.createdTime)} endDate={UTCStrToLocal(runInfo.fullElement.lastUpdatedTime)}></TimeSince></p>
+        <div>Run Status: <StatusIndicator status={runInfo.status}></StatusIndicator></div>
+        <div>Instance ID: <Code>{runInfo.instanceId}</Code></div>
+        <div>Run time: <TimeSince isEndDateNow={runInfo.end_time == "Now"} startDate={UTCStrToLocal(runInfo.fullElement.createdTime)} endDate={UTCStrToLocal(runInfo.fullElement.lastUpdatedTime)}></TimeSince></div>
         
-      <Table aria-label="Example static collection table">
-      <TableHeader>
-        <TableColumn>NAME</TableColumn>
-        <TableColumn>ROLE</TableColumn>
-        <TableColumn>STATUS</TableColumn>
-      </TableHeader>
-      <TableBody>
-        <TableRow key="1">
-          <TableCell>Tony Reichert</TableCell>
-          <TableCell>CEO</TableCell>
-          <TableCell>Active</TableCell>
-        </TableRow>
-        <TableRow key="2">
-          <TableCell>Zoey Lang</TableCell>
-          <TableCell>Technical Lead</TableCell>
-          <TableCell>Paused</TableCell>
-        </TableRow>
-        <TableRow key="3">
-          <TableCell>Jane Fisher</TableCell>
-          <TableCell>Senior Developer</TableCell>
-          <TableCell>Active</TableCell>
-        </TableRow>
-        <TableRow key="4">
-          <TableCell>William Howard</TableCell>
-          <TableCell>Community Manager</TableCell>
-          <TableCell>Vacation</TableCell>
-        </TableRow>
-      </TableBody>
-      </Table>
+        <HistoryTable instanceId={runInfo.instanceId}></HistoryTable>
         
-        <Button>More Details...</Button>
+        <Button onPress={moreDetailsPressed}>More Details...</Button>
         </div>
       </AccordionItem>
     </Accordion>
@@ -194,24 +283,38 @@ function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
   </Card>)
 }
 
+const styles: { container: Properties<string | number> } = {
+  container: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '70%', // full viewport height
+    width: '100%',  // full viewport width
+    position: 'absolute',
+  },
+};
+
+function processRunInfoElement(element: any): RunInformation
+{
+  return {
+    task: element.name,
+    status: element.runtimeStatus,
+    start_time: formatDateToLocal(element.createdTime),
+    end_time: (element.runtimeStatus !== runningStr ? formatDateToLocal(element.lastUpdatedTime) : "Now"),
+    instanceId: element.instanceId,
+    fullElement: element
+  }
+}
+
 function IntegrationListMenu({}) {
 
-    const styles: { container: Properties<string | number> } = {
-        container: {
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '70%', // full viewport height
-          width: '100%',  // full viewport width
-          position: 'absolute',
-        },
-      };
+
 
     const truncateSize = 20;
     const truncate = (input: string) =>
         input?.length > truncateSize ? `${input.substring(0, truncateSize)}...` : input;
 
-    const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher, { refreshInterval: 10000 });
+    const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher);
 
     const input: any = data;
 
@@ -222,15 +325,8 @@ function IntegrationListMenu({}) {
     if (!isLoading && input != undefined)
     {
         elements = input.map((element: any) => (
-            {
-              task: element.name,
-              status: element.runtimeStatus,
-              start_time: formatDateToLocal(element.createdTime),
-              end_time: (element.runtimeStatus !== runningStr ? formatDateToLocal(element.lastUpdatedTime) : "Now"),
-              instanceId: element.instanceId,
-              fullElement: element
-            }
-        ))
+          processRunInfoElement(element)
+        ));
     }
     
     
@@ -254,7 +350,7 @@ function IntegrationListMenu({}) {
     else if (error)
     {
       return (<div style={styles.container}>
-          There was an error loading the information. Please contact the C-Level Analytics team.
+          {errorMessage}
           </div>)
     }
     else
@@ -269,9 +365,76 @@ function IntegrationListMenu({}) {
     }
 }
 
+function DetailsPage({}) {
+  let { uuid } = useParams();
+  //const uuid = '6ee54f0a-dc3c-46c5-9d6b-79b0e72b7e3f';
+
+  const { data, error, isLoading } = useSWR(`/api/getDetails?instance=${uuid}`, fetcher);
+
+  if (uuid == undefined || error)
+  {
+    return (<div style={styles.container}>
+      {errorMessage}
+      </div>);
+  }
+  else if (isLoading)
+  {
+    return (
+      <div style={styles.container}>
+          <Spinner label="Loading..." color="default" labelColor="foreground"/>
+      </div>
+    );
+  }
+  if (data == undefined)
+  {
+    return (<div style={styles.container}>
+      {errorMessage}
+      </div>);
+  }
+
+  const input: any = data;
+  const runInfo = processRunInfoElement(input);
+  return (<>
+  <Card>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 m-5">
+    <div>Name: {runInfo.task}</div>
+    <div>Run Status: <StatusIndicator status={runInfo.status}></StatusIndicator></div>
+    <div>Instance ID: <Code>{runInfo.instanceId}</Code></div>
+    <div>Run time: <TimeSince isEndDateNow={runInfo.end_time == "Now"} startDate={UTCStrToLocal(runInfo.fullElement.createdTime)} endDate={UTCStrToLocal(runInfo.fullElement.lastUpdatedTime)}></TimeSince></div>
+    <div>Start Time: {runInfo.start_time}</div>
+    {runInfo.end_time == "Now" ? null : <div>End Time: {runInfo.end_time}</div>} 
+    </div>
+  </Card>
+  <Tabs aria-label="Options">
+  <Tab key="runinfo" title="Run Info">
+      <HistoryTable instanceId={runInfo.instanceId}/>
+    </Tab>
+    <Tab key="chart" title="Chart">
+      <GanttChart instanceId={runInfo.instanceId}/>
+    </Tab>
+  </Tabs>
+  </>);
+}
+
 export default function Main() {
 
-    return (<IntegrationListMenu/>)
+  // return (
+  //   <Router>
+  //     <Routes>
+  //       <Route path="/function_monitor/" element={<DetailsPage/>} />
+  //       <Route path="/function_monitor/details/:uuid" element={<DetailsPage/>} />
+  //     </Routes>
+  //   </Router>)
+
+  return (
+    <Router>
+      <Routes>
+        <Route path="/" element={<IntegrationListMenu/>} />
+        <Route path="/function_monitor/" element={<IntegrationListMenu/>} />
+        <Route path="/function_monitor/details/:uuid" element={<DetailsPage/>} />
+      </Routes>
+    </Router>)
+  
     
 
     

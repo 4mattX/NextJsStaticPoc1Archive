@@ -63,137 +63,26 @@ app.http('functionMonitorTest', {
     handler: functionMonitorTest
 });
 
+async function getFuncMonitorHeaders(): Promise<any>
+{
+  const credential = new DefaultAzureCredential();
+    
+  const token: any = await credential.getToken("api://03309f8f-b6cb-4a57-aa0a-80e8f11d4906/.default");
+
+  const headers: any = {'x-dfm-xsrf-token': "abc",
+      "Cookie": "x-dfm-xsrf-token=abc",
+      'Authorization': "Bearer " + token.token,
+      "UserAgent": "DurableFunctionsMonitorIsolated-Standalone"};
+
+  return headers;
+}
+
 
 export async function getFuncRuns(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
 
-    // return { body: `[
-    //     {
-    //       "entityType": "Orchestration",
-    //       "entityId": null,
-    //       "duration": 16424.0,
-    //       "lastEvent": "",
-    //       "parentInstanceId": "",
-    //       "name": "Orchestrate",
-    //       "instanceId": "6ee54f0a-dc3c-46c5-9d6b-79b0e72b7e3f",
-    //       "createdTime": "2024-05-10T21:21:19Z",
-    //       "lastUpdatedTime": "2024-05-10T21:21:35Z",
-    //       "input": null,
-    //       "output": [
-    //         "SonarDataSet",
-    //         "NetSuiteDataSet",
-    //         "SonarNetSuiteDataDiff",
-    //         "MadeJournalEntryIntoNetSuite"
-    //       ],
-    //       "runtimeStatus": "Completed",
-    //       "customStatus": null,
-    //       "history": null
-    //     },
-    //     {
-    //       "entityType": "Orchestration",
-    //       "entityId": null,
-    //       "duration": 15478.0,
-    //       "lastEvent": "",
-    //       "parentInstanceId": "",
-    //       "name": "Orchestrate",
-    //       "instanceId": "751e6f30-7b10-4d33-8e2c-fd30a2784c0c",
-    //       "createdTime": "2024-05-10T21:25:25Z",
-    //       "lastUpdatedTime": "2024-05-10T21:25:40Z",
-    //       "input": null,
-    //       "output": [
-    //         "SonarDataSet",
-    //         "NetSuiteDataSet",
-    //         "SonarNetSuiteDataDiff",
-    //         "MadeJournalEntryIntoNetSuite"
-    //       ],
-    //       "runtimeStatus": "Completed",
-    //       "customStatus": null,
-    //       "history": null
-    //     },
-    //     {
-    //       "entityType": "Orchestration",
-    //       "entityId": null,
-    //       "duration": 58418.0,
-    //       "lastEvent": "",
-    //       "parentInstanceId": "",
-    //       "name": "Orchestrate",
-    //       "instanceId": "7d10606a-a3db-4127-adf3-de0945be526d",
-    //       "createdTime": "2024-05-15T20:06:47Z",
-    //       "lastUpdatedTime": "2024-05-15T20:07:46Z",
-    //       "input": null,
-    //       "output": [
-    //         "SonarDataSet",
-    //         "NetSuiteDataSet",
-    //         "SonarNetSuiteDataDiff",
-    //         "MadeJournalEntryIntoNetSuite"
-    //       ],
-    //       "runtimeStatus": "Completed",
-    //       "customStatus": null,
-    //       "history": null
-    //     },
-    //     {
-    //       "entityType": "DurableEntity",
-    //       "entityId": {
-    //         "name": "orchestrationcoordinatorentity",
-    //         "key": "f0ade670-8e16-4c47-a020-f7c0510d344c"
-    //       },
-    //       "duration": 0.0,
-    //       "lastEvent": "",
-    //       "parentInstanceId": "",
-    //       "name": "@orchestrationcoordinatorentity@f0ade670-8e16-4c47-a020-f7c0510d344c",
-    //       "instanceId": "@orchestrationcoordinatorentity@f0ade670-8e16-4c47-a020-f7c0510d344c",
-    //       "createdTime": "2024-05-15T20:07:58Z",
-    //       "lastUpdatedTime": "2024-05-15T20:07:58Z",
-    //       "input": {
-    //         "sorter": {
-    //           "ReceivedFromInstance": {
-    //             "7d10606a-a3db-4127-adf3-de0945be526d": {
-    //               "Last": "2024-05-15T20:07:46.314835Z",
-    //               "ExecutionId": "087173691c6d47a4a0892bc2ecc1b24c"
-    //             }
-    //           },
-    //           "ReceiveHorizon": "2024-05-15T19:37:46.314835Z"
-    //         }
-    //       },
-    //       "output": null,
-    //       "runtimeStatus": "Running",
-    //       "customStatus": {},
-    //       "history": null
-    //     },
-    //     {
-    //       "entityType": "Orchestration",
-    //       "entityId": null,
-    //       "duration": 84669.0,
-    //       "lastEvent": "",
-    //       "parentInstanceId": "",
-    //       "name": "Orchestrate",
-    //       "instanceId": "bd0094bc-2872-4a7d-93e6-43b603a79e0d",
-    //       "createdTime": "2024-05-10T21:17:56Z",
-    //       "lastUpdatedTime": "2024-05-10T21:19:20Z",
-    //       "input": null,
-    //       "output": [
-    //         "SonarDataSet",
-    //         "NetSuiteDataSet",
-    //         "SonarNetSuiteDataDiff",
-    //         "MadeJournalEntryIntoNetSuite"
-    //       ],
-    //       "runtimeStatus": "Completed",
-    //       "customStatus": null,
-    //       "history": null
-    //     }
-    //   ]` };
-
-    const credential = new DefaultAzureCredential();
-    
-    const token: any = await credential.getToken("api://03309f8f-b6cb-4a57-aa0a-80e8f11d4906/.default");
-
-    const headers: any = {'x-dfm-xsrf-token': "abc",
-        "Cookie": "x-dfm-xsrf-token=abc",
-        'Authorization': "Bearer " + token.token,
-        "UserAgent": "DurableFunctionsMonitorIsolated-Standalone"};
-
     const url = "https://durablefunctionappbase-monitor.azurewebsites.net/a/p/i/--DFDurableFunctionAppBase/orchestrations"
 
-    const response = await fetch(url, {method: "GET", headers: headers});
+    const response = await fetch(url, {method: "GET", headers: await getFuncMonitorHeaders()});
 
     return { jsonBody: await response.json() };
 };
@@ -202,4 +91,38 @@ app.http('getFuncRuns', {
     methods: ['GET', 'POST'],
     authLevel: 'anonymous',
     handler: getFuncRuns
+});
+
+export async function getHistory(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
+
+  const instanceID = request.query.get('instance');
+
+  const url = `https://durablefunctionappbase-monitor.azurewebsites.net/a/p/i/--DFDurableFunctionAppBase/orchestrations('${instanceID}')/history`
+
+  const response = await fetch(url, {method: "GET", headers: await getFuncMonitorHeaders()});
+
+  return { jsonBody: await response.json() };
+};
+
+app.http('getHistory', {
+  methods: ['GET', 'POST'],
+  authLevel: 'anonymous',
+  handler: getHistory
+});
+
+export async function getDetails(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
+
+  const instanceID = request.query.get('instance');
+
+  const url = `https://durablefunctionappbase-monitor.azurewebsites.net/a/p/i/--DFDurableFunctionAppBase/orchestrations('${instanceID}')`
+
+  const response = await fetch(url, {method: "GET", headers: await getFuncMonitorHeaders()});
+
+  return { jsonBody: await response.json() };
+};
+
+app.http('getDetails', {
+  methods: ['GET', 'POST'],
+  authLevel: 'anonymous',
+  handler: getDetails
 });
