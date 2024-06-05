@@ -15,6 +15,8 @@ import {Table, TableHeader, TableColumn, TableBody, TableRow, TableCell} from "@
 
 import {Tabs, Tab} from "@nextui-org/react";
 
+import { Suspense } from 'react'
+
 
 function DetailsPage({}) {
   const searchParams = useSearchParams()
@@ -71,6 +73,14 @@ function DetailsPage({}) {
 
 export default function Main() {
 
-  return (<DetailsPage/>)
+  return (
+    <Suspense
+      fallback={
+      <div style={styles.container}>
+        <Spinner label="Loading..." color="default" labelColor="foreground"/>
+      </div>
+      }>
+      <DetailsPage/>
+    </Suspense>)
         
 }
