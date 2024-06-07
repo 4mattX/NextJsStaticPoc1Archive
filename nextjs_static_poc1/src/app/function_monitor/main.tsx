@@ -2,15 +2,68 @@
 import React, { useState, useEffect } from 'react';
 import useSWR from 'swr';
 
-import {Card, CardHeader, CardFooter, Divider, Accordion, AccordionItem, Code, Chip, Button} from "@nextui-org/react";
+import {Card, CardBody, Switch, CardHeader, CardFooter, Divider, Accordion, AccordionItem, Code, Chip, Button, RangeCalendar, Checkbox, Select, SelectItem, CheckboxGroup} from "@nextui-org/react";
 
 import {Spinner} from "@nextui-org/react";
 
 
 import {IntegrationCard, RunInformation, fetcher, StatusIndicator, styles, processRunInfoElement, errorMessage} from "./helpers"
 
+import {today, getLocalTimeZone} from '@internationalized/date';
 
-import "gantt-task-react/dist/index.css";
+
+function SettingsMenu({}) {
+  return (
+    <Accordion>
+      <AccordionItem key="1" aria-label="Accordion 1" subtitle="Change Filters" title="Settings">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
+        <div className='flex flex-col space-y-2'>
+          <Switch defaultSelected aria-label="Show Runs In Date Range Only">Show Runs In Date Range Only</Switch>
+          <div className="w-full">
+            <RangeCalendar
+                    aria-label="Date (Uncontrolled)"
+                    defaultValue={{
+                      start: today(getLocalTimeZone()).subtract({weeks: 3}),
+                      end: today(getLocalTimeZone()),
+                    }}
+                  />
+            </div>
+        </div>
+        <div className='flex flex-col space-y-2'>
+        <Switch defaultSelected aria-label="Show Runs In Date Range Only">Filter By Status</Switch>
+        <div className='m-5'>
+          <CheckboxGroup
+            label="Select status"
+            defaultValue={["completed", "running"]}
+          >
+            <Checkbox value="completed">Completed</Checkbox>
+            <Checkbox value="running">Running</Checkbox>
+            <Checkbox value="running">Others Here...</Checkbox>
+          </CheckboxGroup>
+        </div>
+        </div>
+        <div className='flex flex-col space-y-2'>
+          <Switch defaultSelected aria-label="Auto Refresh Information">Auto Refresh Information</Switch>
+          <div className="w-full flex items-center">
+          Every
+          <Select label="" className="max-w-xs ml-2">
+            <SelectItem key={10}>
+              10
+            </SelectItem>
+          </Select>
+          <Select label="" className="max-w-xs ml-2">
+            <SelectItem key={10}>
+              Seconds
+            </SelectItem>
+          </Select>
+        </div>
+        </div>
+      </div>
+      </AccordionItem>
+      
+    </Accordion>
+  );
+}
 
 
 function IntegrationListMenu({}) {
@@ -62,9 +115,17 @@ function IntegrationListMenu({}) {
     {
         return (
             <>
+            <div>
+            <Card>
+            <CardBody>
+            <SettingsMenu/>
+            </CardBody>
+          </Card>
+          </div>
             <Accordion>
                 {rows}
             </Accordion>
+            
             </>
         );
     }

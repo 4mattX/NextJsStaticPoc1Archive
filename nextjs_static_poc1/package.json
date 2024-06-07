@@ -8,6 +8,9 @@
     "start": "next start",
     "lint": "next lint"
   },
+  "browser": {
+    "fs": false
+  },
   "dependencies": {
     "@mantine/charts": "^7.8.1",
     "@mantine/core": "^7.8.1",
@@ -22,11 +25,12 @@
     "clsx": "^2.1.1",
     "dayjs": "^1.11.10",
     "framer-motion": "^11.1.7",
-    "gantt-task-react": "^0.3.9",
     "mantine-react-table": "^2.0.0-beta.1",
+    "mermaid": "^10.9.1",
     "next": "14.2.1",
     "react": "^18",
     "react-dom": "^18",
+    "react-mermaid2": "^0.1.4",
     "react-router-dom": "^6.23.1",
     "swr": "^2.2.5"
   },

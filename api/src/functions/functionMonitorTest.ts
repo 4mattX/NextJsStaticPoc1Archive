@@ -97,7 +97,7 @@ export async function getHistory(request: HttpRequest, context: InvocationContex
 
   const instanceID = request.query.get('instance');
 
-  const url = `https://durablefunctionappbase-monitor.azurewebsites.net/a/p/i/--DFDurableFunctionAppBase/orchestrations('${instanceID}')/history`
+  const url = `https://durablefunctionappbase-monitor.azurewebsites.net/a/p/i/--DFDurableFunctionAppBase/orchestrations('${instanceID}')/history?$skip=0&$filter=EventType%20in%20(%27ExecutionStarted%27,%27ExecutionCompleted%27,%27ExecutionFailed%27,%27ExecutionTerminated%27,%27TaskCompleted%27,%27TaskFailed%27)`
 
   const response = await fetch(url, {method: "GET", headers: await getFuncMonitorHeaders()});
 

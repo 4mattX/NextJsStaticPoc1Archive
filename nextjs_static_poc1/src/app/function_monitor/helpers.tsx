@@ -1,8 +1,8 @@
 'use client'
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import useSWR from 'swr';
 
-import {Card, CardHeader, CardFooter, Divider, Accordion, AccordionItem, Code, Chip, Button} from "@nextui-org/react";
+import {Card, CardBody, CardHeader, CardFooter, Divider, Accordion, AccordionItem, Code, Chip, Button, Snippet} from "@nextui-org/react";
 
 import {Spinner} from "@nextui-org/react";
 
@@ -12,12 +12,10 @@ import {Table, TableHeader, TableColumn, TableBody, TableRow, TableCell} from "@
 
 import {Tabs, Tab} from "@nextui-org/react";
 
-import { Gantt, Task, ViewMode} from 'gantt-task-react';
 
 import { useRouter } from 'next/navigation';
 
-
-import "gantt-task-react/dist/index.css";
+import Mermaid from "react-mermaid2";
 
 export const fetcher = async (url: string): Promise<string> => {
     const response = await fetch(url);
@@ -113,6 +111,34 @@ export function StatusIndicator({status}: {status: string}) {
     return (<>{(status == completedStr ? (<Chip color="success">{status}</Chip>) : (<Chip color="warning">{status}</Chip>))}</>)
   }
 
+const statusMapping: { [key: string]: string } = {
+    ExecutionStarted: 'primary',
+    ExecutionCompleted: 'success',
+    ExecutionFailed: 'danger',
+    ExecutionTerminated: 'danger',
+    TaskCompleted: 'warning',
+    TaskFailed: 'warning'
+};
+
+function mapStatus(status: string): string {
+    return statusMapping[status] || 'default';
+}
+
+type ButtonType = "default" | "primary" | "secondary" | "success" | "warning" | "danger" | undefined;
+
+function castToStatusType(value: string): ButtonType {
+    const status = mapStatus(value);
+    if (["default", "primary", "secondary", "success", "warning", "danger"].includes(status)) {
+        return status as ButtonType;
+    }
+    return "default";
+}
+
+// ExecutionStarted: primary,ExecutionCompleted: success,ExecutionFailed: danger,ExecutionTerminated: danger,TaskCompleted: success,TaskFailed: danger
+export function EventTypeIndicator({status}: {status: string}) {
+    return (<Chip size="lg" color={castToStatusType(status)}>{status}</Chip>)
+}
+
 export function HistoryTable({instanceId}: {instanceId: string})
 {
   const { data, error, isLoading } = useSWR(`/api/getHistory?instance=${instanceId}`, fetcher);
@@ -130,25 +156,27 @@ export function HistoryTable({instanceId}: {instanceId: string})
   {
     var counter = 0;
     const elements = input.history.map((element: any) => (
-      <TableRow key={counter++}>
-        <TableCell>{formatDateToLocal(element.Timestamp)}</TableCell>
-        <TableCell><Chip>{element.EventType}</Chip></TableCell>
-        <TableCell><Code>{element.Name}</Code></TableCell>
-      </TableRow>
+    <Card isBlurred key={counter++} shadow="sm">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
+        <div><EventTypeIndicator status={element.EventType}></EventTypeIndicator></div>
+        <div>{formatDateToLocal(element.Timestamp)}</div>
+        <div>{element.Name}</div>
+        </div>
+    </Card>
     ));
 
-    return (
-      <Table aria-label="Example static collection table">
-        <TableHeader>
-          <TableColumn>Time</TableColumn>
-          <TableColumn>Event Type</TableColumn>
-          <TableColumn>Name</TableColumn>
-        </TableHeader>
-        <TableBody>
-          {elements}
-        </TableBody>
-        </Table>
-        );
+    return (<Card shadow='lg'>
+    <CardHeader className="flex gap-3">
+      <div className="flex flex-col">
+        <p className="text-md">Run Events</p>
+      </div>
+    </CardHeader>
+    <Divider/>
+    <CardBody>
+      {elements}
+    </CardBody>
+    <Divider/>
+  </Card>);
   }
   else
   {
@@ -157,8 +185,11 @@ export function HistoryTable({instanceId}: {instanceId: string})
   
 }
 
+
+
 export function GanttChart({instanceId}: {instanceId: string})
 {
+
   const { data, error, isLoading } = useSWR(`/api/getHistory?instance=${instanceId}`, fetcher);
   if (isLoading)
   {
@@ -168,37 +199,73 @@ export function GanttChart({instanceId}: {instanceId: string})
   {
     return (<>{errorMessage}</>);
   }
+  const ganttDiagram = `
+gantt
+    title A Gantt Diagram
+    dateFormat  YYYY-MM-DD
+    section Section
+    A task           :a1, 2014-01-01, 30d
+    Another task     :after a1  , 20d
+    section Another
+    Task in sec      :2014-01-12  , 12d
+    another task      : 24d
+`;
 
   const input: any = data;
   if (input != undefined)
   {
     var counter = 0;
 
-    let tasks: Task[] = [ ];
-
     for (var i = 0; i < input.history.length; i++)
     {
       const currentIndex = input.history[i];
       console.log(currentIndex)
-      if (currentIndex.EventType == "TaskCompleted")
-      {
-        tasks.push({
-          start: UTCStrToLocal(currentIndex.Timestamp),
-        end: new Date(UTCStrToLocal(currentIndex.Timestamp).getTime() + currentIndex.DurationInMs),
-        name: currentIndex.Name,
-        id: 'Task 0',
-        type:'task',
-        progress: 100,
-        isDisabled: true,
-        styles: { progressColor: '#ffbb54', progressSelectedColor: '#ff9e0d' },
-        })
-      }
+      
     }
-    if (tasks.length != 0)
+    if (true)
     {
+        
       return (
         <Card>
-          <Gantt columnWidth={100} listCellWidth="" viewMode={ViewMode.Hour} tasks={tasks} />
+<Mermaid config={{
+  startOnLoad: true,
+  theme: "dark",
+  logLevel: "fatal",
+  securityLevel: "strict",
+  arrowMarkerAbsolute: false,
+  flowchart: {
+    htmlLabels: true,
+    curve: "linear"
+  },
+  sequence: {
+    diagramMarginX: 50,
+    diagramMarginY: 10,
+    actorMargin: 50,
+    width: 150,
+    height: 65,
+    boxMargin: 10,
+    boxTextMargin: 5,
+    noteMargin: 10,
+    messageMargin: 35,
+    mirrorActors: true,
+    bottomMarginAdj: 1,
+    useMaxWidth: true,
+    rightAngles: false,
+    showSequenceNumbers: false
+  },
+  gantt: {
+    titleTopMargin: 25,
+    barHeight: 20,
+    barGap: 4,
+    topPadding: 50,
+    leftPadding: 75,
+    gridLineStartPadding: 35,
+    fontSize: 16,
+    fontFamily: '"Open-Sans", "sans-serif"',
+    numberSectionStyles: 4,
+    axisFormat: "%Y-%m-%d"
+  }
+}} chart={ganttDiagram}/>
         </Card>
           );
     }
@@ -245,14 +312,15 @@ export function IntegrationCard({runInfo}: {runInfo: RunInformation}) {
     <CardFooter>
         <Accordion>
       <AccordionItem key="1" aria-label="Run Information" subtitle="Press to expand" title="Run Information">
-      <div className="flex flex-col gap-5">
-        <div>Run Status: <StatusIndicator status={runInfo.status}></StatusIndicator></div>
-        <div>Instance ID: <Code>{runInfo.instanceId}</Code></div>
-        <div>Run time: <TimeSince isEndDateNow={runInfo.end_time == "Now"} startDate={UTCStrToLocal(runInfo.fullElement.createdTime)} endDate={UTCStrToLocal(runInfo.fullElement.lastUpdatedTime)}></TimeSince></div>
+      <div className="flex flex-col gap-5 m-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>Run Status: <StatusIndicator status={runInfo.status}></StatusIndicator></div>
+            <div>Instance ID: <Snippet symbol=''><div className="text-wrap">{runInfo.instanceId}</div></Snippet></div>
+            <div>Run time: <TimeSince isEndDateNow={runInfo.end_time == "Now"} startDate={UTCStrToLocal(runInfo.fullElement.createdTime)} endDate={UTCStrToLocal(runInfo.fullElement.lastUpdatedTime)}></TimeSince></div>
+        </div>
         
         <HistoryTable instanceId={runInfo.instanceId}></HistoryTable>
-        
-        <Button onPress={moreDetailsPressed}>More Details...</Button>
+        <GanttChart instanceId={runInfo.instanceId}></GanttChart>
         </div>
       </AccordionItem>
     </Accordion>
