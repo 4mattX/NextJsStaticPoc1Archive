@@ -6,9 +6,9 @@ import { AppBase } from "./appBase";
 
 export default function App() {
 
-    return (
-      <AppBase>
-        <Main />
-      </AppBase>
-    );
+  return (
+    <AppBase>
+      <Main />
+    </AppBase>
+  );
 }

@@ -2,139 +2,139 @@
 import React, { useState, useEffect } from 'react';
 import useSWR from 'swr';
 
-import {Card, CardBody, Switch, CardHeader, CardFooter, Divider, Accordion, AccordionItem, Code, Chip, Button, RangeCalendar, Checkbox, Select, SelectItem, CheckboxGroup} from "@nextui-org/react";
+import { Card, CardBody, Switch, CardHeader, CardFooter, Divider, Accordion, AccordionItem, Code, Chip, Button, RangeCalendar, Checkbox, Select, SelectItem, CheckboxGroup } from "@nextui-org/react";
 
-import {Spinner} from "@nextui-org/react";
-
-
-import {IntegrationCard, RunInformation, fetcher, StatusIndicator, styles, processRunInfoElement, errorMessage} from "./helpers"
-
-import {today, getLocalTimeZone} from '@internationalized/date';
+import { Spinner } from "@nextui-org/react";
 
 
-function SettingsMenu({}) {
+import { IntegrationCard, RunInformation, fetcher, StatusIndicator, styles, processRunInfoElement, errorMessage } from "./helpers"
+
+import { today, getLocalTimeZone } from '@internationalized/date';
+
+
+function SettingsMenu({ }) {
   return (
     <Accordion>
-      <AccordionItem key="1" aria-label="Accordion 1" subtitle="Change Filters" title="Settings">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
-        <div className='flex flex-col space-y-2'>
-          <Switch defaultSelected aria-label="Show Runs In Date Range Only">Show Runs In Date Range Only</Switch>
-          <div className="w-full">
-            <RangeCalendar
-                    aria-label="Date (Uncontrolled)"
-                    defaultValue={{
-                      start: today(getLocalTimeZone()).subtract({weeks: 3}),
-                      end: today(getLocalTimeZone()),
-                    }}
-                  />
+      <AccordionItem key="1" aria-label="Accordion 1" subtitle="Change Filters (Nothing is functional yet)" title="Settings">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
+          <div className='flex flex-col space-y-2'>
+            <Switch defaultSelected aria-label="Show Runs In Date Range Only">Show Runs In Date Range Only</Switch>
+            <div className="w-full">
+              <RangeCalendar
+                aria-label="Date (Uncontrolled)"
+                defaultValue={{
+                  start: today(getLocalTimeZone()).subtract({ weeks: 3 }),
+                  end: today(getLocalTimeZone()),
+                }}
+              />
             </div>
+          </div>
+          <div className='flex flex-col space-y-2'>
+            <Switch defaultSelected aria-label="Show Runs In Date Range Only">Filter By Status</Switch>
+            <div className='m-5'>
+              <CheckboxGroup
+                label="Select status"
+                defaultValue={["completed", "running"]}
+              >
+                <Checkbox value="completed">Completed</Checkbox>
+                <Checkbox value="running">Running</Checkbox>
+                <Checkbox value="running">Others Here...</Checkbox>
+              </CheckboxGroup>
+            </div>
+          </div>
+          <div className='flex flex-col space-y-2'>
+            <Switch defaultSelected aria-label="Auto Refresh Information">Auto Refresh Information</Switch>
+            <div className="w-full flex items-center">
+              Every
+              <Select label="" className="max-w-xs ml-2">
+                <SelectItem key={10}>
+                  10
+                </SelectItem>
+              </Select>
+              <Select label="" className="max-w-xs ml-2">
+                <SelectItem key={10}>
+                  Seconds
+                </SelectItem>
+              </Select>
+            </div>
+          </div>
         </div>
-        <div className='flex flex-col space-y-2'>
-        <Switch defaultSelected aria-label="Show Runs In Date Range Only">Filter By Status</Switch>
-        <div className='m-5'>
-          <CheckboxGroup
-            label="Select status"
-            defaultValue={["completed", "running"]}
-          >
-            <Checkbox value="completed">Completed</Checkbox>
-            <Checkbox value="running">Running</Checkbox>
-            <Checkbox value="running">Others Here...</Checkbox>
-          </CheckboxGroup>
-        </div>
-        </div>
-        <div className='flex flex-col space-y-2'>
-          <Switch defaultSelected aria-label="Auto Refresh Information">Auto Refresh Information</Switch>
-          <div className="w-full flex items-center">
-          Every
-          <Select label="" className="max-w-xs ml-2">
-            <SelectItem key={10}>
-              10
-            </SelectItem>
-          </Select>
-          <Select label="" className="max-w-xs ml-2">
-            <SelectItem key={10}>
-              Seconds
-            </SelectItem>
-          </Select>
-        </div>
-        </div>
-      </div>
       </AccordionItem>
-      
+
     </Accordion>
   );
 }
 
+const sortByCreatedTime = (elements: any[]): any => {
+  return elements.sort((b, a) => {
+    return (new Date(a.createdTime)).getTime() - (new Date(b.createdTime)).getTime();
+  });
+};
 
-function IntegrationListMenu({}) {
+function IntegrationListMenu({ }) {
 
-    const truncateSize = 20;
-    const truncate = (input: string) =>
-        input?.length > truncateSize ? `${input.substring(0, truncateSize)}...` : input;
+  const truncateSize = 20;
+  const truncate = (input: string) =>
+    input?.length > truncateSize ? `${input.substring(0, truncateSize)}...` : input;
 
-    const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher);
+  const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher);
 
-    const input: any = data;
+  const input: any = data;
 
-    var elements: [ RunInformation ] = [
-        { task: "Orchestrate", status: "running", start_time: '5-15-2024 8:06 PM', end_time: '-', instanceId: '', fullElement: {} }
-      ];
+  var elements: [RunInformation] = [
+    { task: "Orchestrate", status: "running", start_time: '5-15-2024 8:06 PM', end_time: '-', instanceId: '', fullElement: {} }
+  ];
 
-    if (!isLoading && input != undefined)
-    {
-        elements = input.map((element: any) => (
-          processRunInfoElement(element)
-        ));
-    }
-    
-    
-    //const response = fetch('/api/functionMonitorTest');
-    //console.log("Test")
+  if (!isLoading && input != undefined) {
+    const sorted = sortByCreatedTime(input);
+    elements = sorted.map((element: any) => (
+      processRunInfoElement(element)
+    ));
+  }
 
-    const rows = elements.map((element: any) => (
-        <AccordionItem key={element.instanceId} aria-label={element.task} title={<>{truncate(element.task)} <Chip>{element.start_time}</Chip> <StatusIndicator status={element.status} /></>}>
-            <IntegrationCard runInfo={element}/>
-        </AccordionItem>
-        ));
 
-    if (isLoading)
-    {
-        return (
-            <div style={styles.container}>
-                <Spinner label="Loading..." color="default" labelColor="foreground"/>
-            </div>
-        );
-    }
-    else if (error)
-    {
-      return (<div style={styles.container}>
-          {errorMessage}
-          </div>)
-    }
-    else
-    {
-        return (
-            <>
-            <div>
-            <Card>
+  //const response = fetch('/api/functionMonitorTest');
+  //console.log("Test")
+
+  const rows = elements.map((element: any) => (
+    <AccordionItem key={element.instanceId} aria-label={element.task} title={<>{truncate(element.task)} <Chip>{element.start_time}</Chip> <StatusIndicator status={element.status} /></>}>
+      <IntegrationCard runInfo={element} />
+    </AccordionItem>
+  ));
+
+  if (isLoading) {
+    return (
+      <div style={styles.container}>
+        <Spinner label="Loading..." color="default" labelColor="foreground" />
+      </div>
+    );
+  }
+  else if (error) {
+    return (<div style={styles.container}>
+      {errorMessage}
+    </div>)
+  }
+  else {
+    return (
+      <>
+        <div>
+          <Card>
             <CardBody>
-            <SettingsMenu/>
+              <SettingsMenu />
             </CardBody>
           </Card>
-          </div>
-            <Accordion>
-                {rows}
-            </Accordion>
-            
-            </>
-        );
-    }
+        </div>
+        <Accordion>
+          {rows}
+        </Accordion>
+      </>
+    );
+  }
 }
 
 
 export default function Main() {
 
-  return (<IntegrationListMenu/>)
-  
-        
+  return (<IntegrationListMenu />)
+
 }
