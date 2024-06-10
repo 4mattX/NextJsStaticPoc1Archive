@@ -15,7 +15,67 @@ import {Tabs, Tab} from "@nextui-org/react";
 
 import { useRouter } from 'next/navigation';
 
-import Mermaid from "react-mermaid2";
+import mermaid from "mermaid"
+
+const DEFAULT_CONFIG = {
+  startOnLoad: true,
+  theme: "forest",
+  logLevel: "fatal",
+  securityLevel: "strict",
+  arrowMarkerAbsolute: false,
+  flowchart: {
+    htmlLabels: true,
+    curve: "linear",
+  },
+  sequence: {
+    diagramMarginX: 50,
+    diagramMarginY: 10,
+    actorMargin: 50,
+    width: 150,
+    height: 65,
+    boxMargin: 10,
+    boxTextMargin: 5,
+    noteMargin: 10,
+    messageMargin: 35,
+    mirrorActors: true,
+    bottomMarginAdj: 1,
+    useMaxWidth: true,
+    rightAngles: false,
+    showSequenceNumbers: false,
+  },
+  gantt: {
+    titleTopMargin: 25,
+    barHeight: 20,
+    barGap: 4,
+    topPadding: 50,
+    leftPadding: 75,
+    gridLineStartPadding: 35,
+    fontSize: 11,
+    fontFamily: '"Open-Sans", "sans-serif"',
+    numberSectionStyles: 4,
+    axisFormat: "%Y-%m-%d",
+  },
+}
+
+const Mermaid = ({ chart, config }: { chart:string, config: any }) => {
+  
+  // Mermaid initilize its config
+  mermaid.initialize({...DEFAULT_CONFIG, ...config})
+
+  useEffect(() => {
+    mermaid.contentLoaded()
+  }, [config])
+
+  if (!chart) return null
+  return (
+    <div className="mermaid">
+      {chart}
+    </div>
+  )
+
+  
+  
+}
 
 export const fetcher = async (url: string): Promise<string> => {
     const response = await fetch(url);
@@ -199,29 +259,38 @@ export function GanttChart({instanceId}: {instanceId: string})
   {
     return (<>{errorMessage}</>);
   }
-  const ganttDiagram = `
-gantt
-    title A Gantt Diagram
-    dateFormat  YYYY-MM-DD
-    section Section
-    A task           :a1, 2014-01-01, 30d
-    Another task     :after a1  , 20d
-    section Another
-    Task in sec      :2014-01-12  , 12d
-    another task      : 24d
-`;
+
 
   const input: any = data;
   if (input != undefined)
   {
     var counter = 0;
 
+    var ganttDiagram = `gantt\n\ttitle Execution History\n\tdateFormat YYYY-MM-DDTHH:mm:ss.SSS\n\taxisFormat %H:%M:%S.%L\n\tsection Run\n`;
+    for (var i = 0; i < input.history.length; i++)
+    {
+        const currentIndex = input.history[i];
+        if (currentIndex.EventType == "ExecutionCompleted")
+        {
+            var lineStr = `\tTask Run :done, ${currentIndex.ScheduledTime}, ${Math.round(currentIndex.DurationInMs)}ms\n`
+            ganttDiagram += lineStr;
+        }
+        ganttDiagram += `\tsection Tasks\n`
+        
+    }
     for (var i = 0; i < input.history.length; i++)
     {
       const currentIndex = input.history[i];
       console.log(currentIndex)
+      if (currentIndex.EventType == "TaskCompleted")
+        {
+            var lineStr = `\t${currentIndex.Name} :done, ${currentIndex.ScheduledTime}, ${Math.round(currentIndex.DurationInMs)}ms\n`
+            ganttDiagram += lineStr;
+        }
+      
       
     }
+    console.log(ganttDiagram)
     if (true)
     {
         
