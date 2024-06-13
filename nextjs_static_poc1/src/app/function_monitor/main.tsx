@@ -4,18 +4,21 @@ import useSWR from 'swr';
 
 import { Card, CardBody, Switch, CardHeader, CardFooter, Divider, Accordion, AccordionItem, Code, Chip, Button, RangeCalendar, Checkbox, Select, SelectItem, CheckboxGroup } from "@nextui-org/react";
 
+import { Navbar, NavbarBrand, NavbarContent, NavbarItem, Link, Image, NavbarMenu, NavbarMenuItem, NavbarMenuToggle } from "@nextui-org/react";
+
+
 import { Spinner } from "@nextui-org/react";
 
 
-import { IntegrationCard, RunInformation, fetcher, StatusIndicator, styles, processRunInfoElement, errorMessage } from "./helpers"
+import { IntegrationCard, RunInformation, fetcher, StatusIndicator, styles, styles2, processRunInfoElement, errorMessage } from "./helpers"
 
 import { today, getLocalTimeZone } from '@internationalized/date';
+
+import {ScrollShadow} from "@nextui-org/react";
 
 
 function SettingsMenu({ }) {
   return (
-    <Accordion>
-      <AccordionItem key="1" aria-label="Accordion 1" subtitle="Change Filters (Nothing is functional yet)" title="Settings">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
           <div className='flex flex-col space-y-2'>
             <Switch defaultSelected aria-label="Show Runs In Date Range Only">Show Runs In Date Range Only</Switch>
@@ -59,9 +62,6 @@ function SettingsMenu({ }) {
             </div>
           </div>
         </div>
-      </AccordionItem>
-
-    </Accordion>
   );
 }
 
@@ -72,6 +72,8 @@ const sortByCreatedTime = (elements: any[]): any => {
 };
 
 function IntegrationListMenu({ }) {
+
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
   const truncateSize = 20;
   const truncate = (input: string) =>
@@ -117,16 +119,20 @@ function IntegrationListMenu({ }) {
   else {
     return (
       <>
-        <div>
-          <Card>
-            <CardBody>
-              <SettingsMenu />
-            </CardBody>
-          </Card>
-        </div>
-        <Accordion>
-          {rows}
-        </Accordion>
+    <div className="h-screen flex flex-col" style={styles2.container}>
+    <div>
+      <Card><Accordion isCompact>
+      <AccordionItem key="1" aria-label="Settings" title="Settings">
+        <SettingsMenu></SettingsMenu>
+      </AccordionItem>
+    </Accordion></Card>
+    </div>
+    <ScrollShadow className="flex-grow h-full overflow-y-scroll">
+      <Accordion>
+        {rows}
+      </Accordion>
+    </ScrollShadow>
+  </div>
       </>
     );
   }

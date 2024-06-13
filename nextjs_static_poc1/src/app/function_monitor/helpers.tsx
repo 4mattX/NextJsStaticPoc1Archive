@@ -385,6 +385,16 @@ export const styles: { container: Properties<string | number> } = {
         width: '100%',  // full viewport width
         position: 'absolute',
     },
+    
+};
+
+export const styles2: { container: Properties<string | number> } = {
+    container: {
+        height: '90%', // full viewport height
+        width: '100%',  // full viewport width
+        position: 'absolute',
+    },
+    
 };
 
 export function processRunInfoElement(element: any): RunInformation {
