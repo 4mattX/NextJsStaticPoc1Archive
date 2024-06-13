@@ -6,6 +6,8 @@ import { Card, CardBody, Switch, CardHeader, CardFooter, Divider, Accordion, Acc
 
 import { Navbar, NavbarBrand, NavbarContent, NavbarItem, Link, Image, NavbarMenu, NavbarMenuItem, NavbarMenuToggle } from "@nextui-org/react";
 
+import {Popover, PopoverTrigger, PopoverContent, Input} from "@nextui-org/react";
+
 
 import { Spinner } from "@nextui-org/react";
 
@@ -15,6 +17,8 @@ import { IntegrationCard, RunInformation, fetcher, StatusIndicator, styles, styl
 import { today, getLocalTimeZone } from '@internationalized/date';
 
 import {ScrollShadow} from "@nextui-org/react";
+
+import { SettingsIcon } from './settingsIcon';
 
 
 function SettingsMenu({ }) {
@@ -119,20 +123,24 @@ function IntegrationListMenu({ }) {
   else {
     return (
       <>
-    <div className="h-screen flex flex-col" style={styles2.container}>
-    <div>
-      <Card><Accordion isCompact>
-      <AccordionItem key="1" aria-label="Settings" title="Settings">
-        <SettingsMenu></SettingsMenu>
-      </AccordionItem>
-    </Accordion></Card>
+      <div className='flex justify-end m-5'>
+      <Popover placement="bottom" offset={10}>
+      <PopoverTrigger>
+        <Button >Filters <SettingsIcon color = "#FFFFFF"/></Button>
+      </PopoverTrigger>
+      <PopoverContent>
+        {(titleProps) => (
+            <SettingsMenu></SettingsMenu>
+        )}
+      </PopoverContent>
+    </Popover>
     </div>
-    <ScrollShadow className="flex-grow h-full overflow-y-scroll">
+    <Divider></Divider>
+    <div className='flex justify-end m-10'>
       <Accordion>
         {rows}
       </Accordion>
-    </ScrollShadow>
-  </div>
+    </div>
       </>
     );
   }
