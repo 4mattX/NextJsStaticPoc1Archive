@@ -6,7 +6,7 @@ import { Card, CardBody, Switch, CardHeader, CardFooter, Divider, Accordion, Acc
 
 import { Navbar, NavbarBrand, NavbarContent, NavbarItem, Link, Image, NavbarMenu, NavbarMenuItem, NavbarMenuToggle } from "@nextui-org/react";
 
-import {Popover, PopoverTrigger, PopoverContent, Input} from "@nextui-org/react";
+import { Popover, PopoverTrigger, PopoverContent, Input } from "@nextui-org/react";
 
 
 import { Spinner } from "@nextui-org/react";
@@ -16,56 +16,79 @@ import { IntegrationCard, RunInformation, fetcher, StatusIndicator, styles, styl
 
 import { today, getLocalTimeZone } from '@internationalized/date';
 
-import {ScrollShadow} from "@nextui-org/react";
+import { ScrollShadow } from "@nextui-org/react";
 
 import { SettingsIcon } from './settingsIcon';
 
 
 function SettingsMenu({ }) {
+  const [showRunsInRange, setShowRunsInRange] = React.useState(true);
+  const [filterByStatus, setFilterByStatus] = React.useState(true);
+  const [autoRefreshInfo, setAutoRefreshInfo] = React.useState(true);
+  const [timeIntervalNum, setTimeIntervalNum] = React.useState(new Set([]));
+
   return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
-          <div className='flex flex-col space-y-2'>
-            <Switch defaultSelected aria-label="Show Runs In Date Range Only">Show Runs In Date Range Only</Switch>
-            <div className="w-full">
-              <RangeCalendar
-                aria-label="Date (Uncontrolled)"
-                defaultValue={{
-                  start: today(getLocalTimeZone()).subtract({ weeks: 3 }),
-                  end: today(getLocalTimeZone()),
-                }}
-              />
-            </div>
-          </div>
-          <div className='flex flex-col space-y-2'>
-            <Switch defaultSelected aria-label="Show Runs In Date Range Only">Filter By Status</Switch>
-            <div className='m-5'>
-              <CheckboxGroup
-                label="Select status"
-                defaultValue={["completed", "running"]}
-              >
-                <Checkbox value="completed">Completed</Checkbox>
-                <Checkbox value="running">Running</Checkbox>
-                <Checkbox value="running">Others Here...</Checkbox>
-              </CheckboxGroup>
-            </div>
-          </div>
-          <div className='flex flex-col space-y-2'>
-            <Switch defaultSelected aria-label="Auto Refresh Information">Auto Refresh Information</Switch>
-            <div className="w-full flex items-center">
-              Every
-              <Select label="" className="max-w-xs ml-2">
-                <SelectItem key={10}>
-                  10
-                </SelectItem>
-              </Select>
-              <Select label="" className="max-w-xs ml-2">
-                <SelectItem key={10}>
-                  Seconds
-                </SelectItem>
-              </Select>
-            </div>
-          </div>
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
+      <div className='flex flex-col space-y-2'>
+        <Switch isSelected={showRunsInRange} onValueChange={setShowRunsInRange} defaultSelected aria-label="Show Runs In Date Range Only">Show Runs In Date Range Only</Switch>
+        <div className="w-full">
+          <RangeCalendar
+            isDisabled={!showRunsInRange}
+            aria-label="Date (Uncontrolled)"
+            defaultValue={{
+              start: today(getLocalTimeZone()).subtract({ weeks: 3 }),
+              end: today(getLocalTimeZone()),
+            }}
+          />
         </div>
+      </div>
+      <div className='flex flex-col space-y-2'>
+        <Switch isSelected={filterByStatus} onValueChange={setFilterByStatus} defaultSelected aria-label="Show Runs In Date Range Only">Filter By Status</Switch>
+        <div className='m-5'>
+          <CheckboxGroup
+            isDisabled={!filterByStatus}
+            label="Select status"
+            defaultValue={["completed", "running", "failed", "terminated"]}
+          >
+            <Checkbox value="completed">Completed</Checkbox>
+            <Checkbox value="running">Running</Checkbox>
+            <Checkbox value="failed">Failed</Checkbox>
+            <Checkbox value="terminated">Terminated</Checkbox>
+          </CheckboxGroup>
+        </div>
+      </div>
+      <div className='flex flex-col space-y-2'>
+        <Switch isSelected={autoRefreshInfo} onValueChange={setAutoRefreshInfo} defaultSelected aria-label="Auto Refresh Information">Auto Refresh Information</Switch>
+        <div className="w-full flex items-center">
+          Every
+          <Select isDisabled={!autoRefreshInfo} selectedKeys={timeIntervalNum} onSelectionChange={setTimeIntervalNum} label="" className="max-w-xs ml-2">
+            <SelectItem key={1}>
+              1
+            </SelectItem>
+            <SelectItem key={5}>
+              5
+            </SelectItem>
+            <SelectItem key={10}>
+              10
+            </SelectItem>
+            <SelectItem key={20}>
+              20
+            </SelectItem>
+            <SelectItem key={30}>
+              30
+            </SelectItem>
+          </Select>
+          <Select isDisabled={!autoRefreshInfo} placeholder='seconds' label="" className="max-w-xs ml-2">
+            <SelectItem key="seconds">
+              Seconds
+            </SelectItem>
+            <SelectItem key="minutes">
+              Minutes
+            </SelectItem>
+          </Select>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -123,24 +146,24 @@ function IntegrationListMenu({ }) {
   else {
     return (
       <>
-      <div className='flex justify-end m-5'>
-      <Popover placement="bottom" offset={10}>
-      <PopoverTrigger>
-        <Button >Filters <SettingsIcon color = "#FFFFFF"/></Button>
-      </PopoverTrigger>
-      <PopoverContent>
-        {(titleProps) => (
-            <SettingsMenu></SettingsMenu>
-        )}
-      </PopoverContent>
-    </Popover>
-    </div>
-    <Divider></Divider>
-    <div className='flex justify-end m-10'>
-      <Accordion>
-        {rows}
-      </Accordion>
-    </div>
+        <div className='flex justify-end lg:mx-10 md:mx-5 mx-2 my-5'>
+          <Popover placement="bottom" offset={10}>
+            <PopoverTrigger>
+              <Button >Filters <SettingsIcon color="#FFFFFF" /></Button>
+            </PopoverTrigger>
+            <PopoverContent>
+              {(titleProps) => (
+                <SettingsMenu></SettingsMenu>
+              )}
+            </PopoverContent>
+          </Popover>
+        </div>
+        <Divider></Divider>
+        <div className='flex lg:mx-10 md:mx-5'>
+          <Accordion>
+            {rows}
+          </Accordion>
+        </div>
       </>
     );
   }
