@@ -21,11 +21,12 @@ import { ScrollShadow } from "@nextui-org/react";
 import { SettingsIcon } from './settingsIcon';
 
 
+
 function SettingsMenu({ }) {
   const [showRunsInRange, setShowRunsInRange] = React.useState(true);
   const [filterByStatus, setFilterByStatus] = React.useState(true);
   const [autoRefreshInfo, setAutoRefreshInfo] = React.useState(true);
-  const [timeIntervalNum, setTimeIntervalNum] = React.useState(new Set([]));
+  const [timeIntervalNum, setTimeIntervalNum] = React.useState(new Set(["10"]));
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
@@ -61,20 +62,20 @@ function SettingsMenu({ }) {
         <Switch isSelected={autoRefreshInfo} onValueChange={setAutoRefreshInfo} defaultSelected aria-label="Auto Refresh Information">Auto Refresh Information</Switch>
         <div className="w-full flex items-center">
           Every
-          <Select isDisabled={!autoRefreshInfo} selectedKeys={timeIntervalNum} onSelectionChange={setTimeIntervalNum} label="" className="max-w-xs ml-2">
-            <SelectItem key={1}>
+          <Select isDisabled={!autoRefreshInfo} selectedKeys={timeIntervalNum} label="" className="max-w-xs ml-2">
+            <SelectItem key="1">
               1
             </SelectItem>
-            <SelectItem key={5}>
+            <SelectItem key="5">
               5
             </SelectItem>
-            <SelectItem key={10}>
+            <SelectItem key="10">
               10
             </SelectItem>
-            <SelectItem key={20}>
+            <SelectItem key="20">
               20
             </SelectItem>
-            <SelectItem key={30}>
+            <SelectItem key="30">
               30
             </SelectItem>
           </Select>
