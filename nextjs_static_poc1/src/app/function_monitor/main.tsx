@@ -199,11 +199,11 @@ function IntegrationListMenu({ }) {
   }
 
   let settingsInput = null;
-  const browserState = localStorage.getItem('filters');
-  if (browserState != null)
+  const browserSavedFilters = window.localStorage.getItem('filters');
+  if (browserSavedFilters != null)
   {
     try {
-      settingsInput = parseSettings(browserState);
+      settingsInput = parseSettings(browserSavedFilters);
     } catch (e: any)
     {
       console.warn("Issue parsing settings... Ignoring!");
@@ -231,7 +231,7 @@ function IntegrationListMenu({ }) {
   const [settings, setSettings] = React.useState(settingsInput || defaultSettings);
 
   useEffect(() => {
-    localStorage.setItem('filters', enumerateSettings(settings));
+    window.localStorage.setItem('filters', enumerateSettings(settings));
   }, [settings])
 
 
@@ -265,9 +265,10 @@ function IntegrationListMenu({ }) {
               <Button >Filters <SettingsIcon color="#FFFFFF" /></Button>
             </PopoverTrigger>
             <PopoverContent>
-              {(titleProps) => (
+              <div>
                 <SettingsMenu settings={settings} setSettings={setSettings}></SettingsMenu>
-              )}
+                <Button onPress={() => {setSettings(defaultSettings)}} className='flex justify-start m-5'>Reset to Default</Button>
+                </div>
             </PopoverContent>
           </Popover>
         </div>
