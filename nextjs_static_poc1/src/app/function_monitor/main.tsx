@@ -44,6 +44,7 @@ const defaultSettings: Settings = {
   autoRefreshUnitSelection: ["seconds"]
 };
 
+// Known issue: calling setSettings from outside of the settings component will not rerender the new settings
 function SettingsMenu({ settings, setSettings }: { settings: Settings, setSettings: React.Dispatch<React.SetStateAction<Settings>> }) {
   const [showRunsInRange, setShowRunsInRange] = React.useState(settings.showRunsInRange);
   let [runsDateRange, setRunsDateRange] = React.useState(settings.runsDateRange || {
@@ -63,7 +64,7 @@ function SettingsMenu({ settings, setSettings }: { settings: Settings, setSettin
   const handleUnitSelectionChange = (e: any) => {
     setAutoRefreshUnitSelection(new Set(e.target.value.split(",")));
   };
-
+  
   const resetToDefault = () => {
     setShowRunsInRange(defaultSettings.showRunsInRange);
     setRunsDateRange(defaultSettings.runsDateRange);
@@ -175,6 +176,25 @@ const sortByCreatedTime = (elements: any[]): any => {
   });
 };
 
+function getAutoRefreshTimeInMsFromSettings(settings: Settings): number {
+  const settingsNumber = settings.autoRefreshNumberSelection.values().next().value;
+  const settingsUnits = settings.autoRefreshUnitSelection.values().next().value;
+  if (settingsNumber != null && settingsUnits != null && settingsNumber != "" && settingsUnits != "") {
+    let multiplier = 0;
+    if (settingsUnits == "minutes")
+    {
+      multiplier = 1000 * 60;
+    }
+    else if (settingsUnits == "seconds")
+    {
+      multiplier = 1000;
+    }
+    return parseInt(settingsNumber) * multiplier;
+  }
+  // Default to zero
+  return 0;
+}
+
 function parseSettings(settingsString: string): Settings {
   let objectData = JSON.parse(settingsString);
 
@@ -209,7 +229,33 @@ function IntegrationListMenu({ }) {
   const truncate = (input: string) =>
     input?.length > truncateSize ? `${input.substring(0, truncateSize)}...` : input;
 
-  const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher);
+  let settingsInput = null;
+  const browserSavedFilters = typeof window !== "undefined" ? window.localStorage.getItem('filters') : null;
+  if (browserSavedFilters != null) {
+    try {
+      settingsInput = parseSettings(browserSavedFilters);
+    } catch (e: any) {
+      console.warn("Issue parsing settings... Ignoring!");
+      console.warn("Error:");
+      console.warn(e);
+    }
+
+  }
+
+  // Known issue: calling setSettings from outside of the settings component will not rerender the new settings
+  const [settings, setSettings] = React.useState(settingsInput || defaultSettings);
+
+  let swrSettings = undefined;
+
+  if (settings.autoRefreshInfo) {
+    const refreshTime = getAutoRefreshTimeInMsFromSettings(settings);
+    if (refreshTime != 0)
+    {
+      swrSettings = { refreshInterval: refreshTime };
+    }
+  }
+
+  const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher, swrSettings);
 
   const input: any = data;
 
@@ -224,22 +270,7 @@ function IntegrationListMenu({ }) {
     ));
   }
 
-  let settingsInput = null;
-  const browserSavedFilters = typeof window !== "undefined" ? window.localStorage.getItem('filters') : null;
-  if (browserSavedFilters != null) {
-    try {
-      settingsInput = parseSettings(browserSavedFilters);
-    } catch (e: any) {
-      console.warn("Issue parsing settings... Ignoring!");
-      console.warn("Error:");
-      console.warn(e);
-    }
 
-  }
-
-
-
-  const [settings, setSettings] = React.useState(settingsInput || defaultSettings);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window != undefined && window != null) {
