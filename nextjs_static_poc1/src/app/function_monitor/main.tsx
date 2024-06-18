@@ -199,7 +199,7 @@ function IntegrationListMenu({ }) {
   }
 
   let settingsInput = null;
-  const browserSavedFilters = window.localStorage.getItem('filters');
+  const browserSavedFilters = typeof window !== "undefined" ? window.localStorage.getItem('filters') : null;
   if (browserSavedFilters != null)
   {
     try {
@@ -231,7 +231,11 @@ function IntegrationListMenu({ }) {
   const [settings, setSettings] = React.useState(settingsInput || defaultSettings);
 
   useEffect(() => {
-    window.localStorage.setItem('filters', enumerateSettings(settings));
+    if (typeof window !== "undefined" && window != undefined && window != null)
+    {
+      window.localStorage.setItem('filters', enumerateSettings(settings));
+    }
+    
   }, [settings])
 
 
