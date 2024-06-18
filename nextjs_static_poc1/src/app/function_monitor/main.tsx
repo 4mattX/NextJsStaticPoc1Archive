@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import useSWR from 'swr';
 
-import { Card, CardBody, Switch, CardHeader, CardFooter, Divider, Accordion, AccordionItem, Code, Chip, Button, RangeCalendar, Checkbox, Select, SelectItem, CheckboxGroup, RangeValue, DateValue} from "@nextui-org/react";
+import { Card, CardBody, Switch, CardHeader, CardFooter, Divider, Accordion, AccordionItem, Code, Chip, Button, RangeCalendar, Checkbox, Select, SelectItem, CheckboxGroup, RangeValue, DateValue } from "@nextui-org/react";
 
 import { Navbar, NavbarBrand, NavbarContent, NavbarItem, Link, Image, NavbarMenu, NavbarMenuItem, NavbarMenuToggle } from "@nextui-org/react";
 
@@ -31,7 +31,20 @@ interface Settings {
   autoRefreshUnitSelection: any;
 }
 
-function SettingsMenu({ settings, setSettings }: {settings: Settings, setSettings: React.Dispatch<React.SetStateAction<Settings>>}) {
+const defaultSettings: Settings = {
+  showRunsInRange: true,
+  runsDateRange: {
+    start: today(getLocalTimeZone()).subtract({ weeks: 3 }),
+    end: today(getLocalTimeZone()),
+  },
+  filterByStatus: true,
+  statusFilter: ["completed", "running", "failed", "terminated"],
+  autoRefreshInfo: true,
+  autoRefreshNumberSelection: ["10"],
+  autoRefreshUnitSelection: ["seconds"]
+};
+
+function SettingsMenu({ settings, setSettings }: { settings: Settings, setSettings: React.Dispatch<React.SetStateAction<Settings>> }) {
   const [showRunsInRange, setShowRunsInRange] = React.useState(settings.showRunsInRange);
   let [runsDateRange, setRunsDateRange] = React.useState(settings.runsDateRange || {
     start: today(getLocalTimeZone()).subtract({ weeks: 3 }),
@@ -50,6 +63,16 @@ function SettingsMenu({ settings, setSettings }: {settings: Settings, setSetting
   const handleUnitSelectionChange = (e: any) => {
     setAutoRefreshUnitSelection(new Set(e.target.value.split(",")));
   };
+
+  const resetToDefault = () => {
+    setShowRunsInRange(defaultSettings.showRunsInRange);
+    setRunsDateRange(defaultSettings.runsDateRange);
+    setFilterByStatus(defaultSettings.filterByStatus);
+    setStatusFilter(defaultSettings.statusFilter);
+    setAutoRefreshInfo(defaultSettings.autoRefreshInfo);
+    setAutoRefreshNumberSelection(defaultSettings.autoRefreshNumberSelection);
+    setAutoRefreshUnitSelection(defaultSettings.autoRefreshUnitSelection);
+  }
 
   React.useEffect(() => {
     setSettings((prevSettings) => ({
@@ -79,65 +102,69 @@ function SettingsMenu({ settings, setSettings }: {settings: Settings, setSetting
 
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
-      <div className='flex flex-col space-y-2'>
-        <Switch isSelected={showRunsInRange} onValueChange={setShowRunsInRange} defaultSelected aria-label="Show Runs In Date Range Only">Show Runs In Date Range Only</Switch>
-        <div className="w-full">
-          <RangeCalendar
-            isDisabled={!showRunsInRange}
-            aria-label="Date"
-            value={runsDateRange} 
-            onChange={setRunsDateRange} 
-          />
+    <div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
+        <div className='flex flex-col space-y-2'>
+          <Switch isSelected={showRunsInRange} onValueChange={setShowRunsInRange} defaultSelected aria-label="Show Runs In Date Range Only">Show Runs In Date Range Only</Switch>
+          <div className="w-full">
+            <RangeCalendar
+              isDisabled={!showRunsInRange}
+              aria-label="Date"
+              value={runsDateRange}
+              onChange={setRunsDateRange}
+            />
+          </div>
+        </div>
+        <div className='flex flex-col space-y-2'>
+          <Switch isSelected={filterByStatus} onValueChange={setFilterByStatus} defaultSelected aria-label="Show Runs In Date Range Only">Filter By Status</Switch>
+          <div className='m-5'>
+            <CheckboxGroup
+              isDisabled={!filterByStatus}
+              label="Select status"
+              value={statusFilter}
+              onValueChange={setStatusFilter}
+            >
+              <Checkbox value="completed">Completed</Checkbox>
+              <Checkbox value="running">Running</Checkbox>
+              <Checkbox value="failed">Failed</Checkbox>
+              <Checkbox value="terminated">Terminated</Checkbox>
+            </CheckboxGroup>
+          </div>
+        </div>
+        <div className='flex flex-col space-y-2'>
+          <Switch isSelected={autoRefreshInfo} onValueChange={setAutoRefreshInfo} defaultSelected aria-label="Auto Refresh Information">Auto Refresh Information</Switch>
+          <div className="w-full flex items-center">
+            Every
+            <Select isDisabled={!autoRefreshInfo} selectedKeys={autoRefreshNumberSelection} onChange={handleNumberSelectionChange} label="" className="max-w-xs ml-2">
+              <SelectItem key="1">
+                1
+              </SelectItem>
+              <SelectItem key="5">
+                5
+              </SelectItem>
+              <SelectItem key="10">
+                10
+              </SelectItem>
+              <SelectItem key="20">
+                20
+              </SelectItem>
+              <SelectItem key="30">
+                30
+              </SelectItem>
+            </Select>
+            <Select selectedKeys={autoRefreshUnitSelection} onChange={handleUnitSelectionChange} isDisabled={!autoRefreshInfo} placeholder='seconds' label="" className="max-w-xs ml-2">
+              <SelectItem key="seconds">
+                Seconds
+              </SelectItem>
+              <SelectItem key="minutes">
+                Minutes
+              </SelectItem>
+            </Select>
+          </div>
         </div>
       </div>
-      <div className='flex flex-col space-y-2'>
-        <Switch isSelected={filterByStatus} onValueChange={setFilterByStatus} defaultSelected aria-label="Show Runs In Date Range Only">Filter By Status</Switch>
-        <div className='m-5'>
-          <CheckboxGroup
-            isDisabled={!filterByStatus}
-            label="Select status"
-            value={statusFilter}
-            onValueChange={setStatusFilter}
-          >
-            <Checkbox value="completed">Completed</Checkbox>
-            <Checkbox value="running">Running</Checkbox>
-            <Checkbox value="failed">Failed</Checkbox>
-            <Checkbox value="terminated">Terminated</Checkbox>
-          </CheckboxGroup>
-        </div>
-      </div>
-      <div className='flex flex-col space-y-2'>
-        <Switch isSelected={autoRefreshInfo} onValueChange={setAutoRefreshInfo} defaultSelected aria-label="Auto Refresh Information">Auto Refresh Information</Switch>
-        <div className="w-full flex items-center">
-          Every
-          <Select isDisabled={!autoRefreshInfo} selectedKeys={autoRefreshNumberSelection} onChange={handleNumberSelectionChange} label="" className="max-w-xs ml-2">
-            <SelectItem key="1">
-              1
-            </SelectItem>
-            <SelectItem key="5">
-              5
-            </SelectItem>
-            <SelectItem key="10">
-              10
-            </SelectItem>
-            <SelectItem key="20">
-              20
-            </SelectItem>
-            <SelectItem key="30">
-              30
-            </SelectItem>
-          </Select>
-          <Select selectedKeys={autoRefreshUnitSelection} onChange={handleUnitSelectionChange} isDisabled={!autoRefreshInfo} placeholder='seconds' label="" className="max-w-xs ml-2">
-            <SelectItem key="seconds">
-              Seconds
-            </SelectItem>
-            <SelectItem key="minutes">
-              Minutes
-            </SelectItem>
-          </Select>
-        </div>
-      </div>
+      <Button onPress={resetToDefault} className='flex justify-start m-5'>Reset to Default</Button>
     </div>
   );
 }
@@ -148,8 +175,7 @@ const sortByCreatedTime = (elements: any[]): any => {
   });
 };
 
-function parseSettings(settingsString: string): Settings
-{
+function parseSettings(settingsString: string): Settings {
   let objectData = JSON.parse(settingsString);
 
   const startDate: number[] = objectData.startDate;
@@ -162,15 +188,15 @@ function parseSettings(settingsString: string): Settings
   return objectData;
 }
 
-function enumerateSettings(settings: Settings): string
-{
-  const modifiedSettings = {...settings,
+function enumerateSettings(settings: Settings): string {
+  const modifiedSettings = {
+    ...settings,
     "startDate": [settings.runsDateRange.start.year, settings.runsDateRange.start.month, settings.runsDateRange.start.day],
     "endDate": [settings.runsDateRange.end.year, settings.runsDateRange.end.month, settings.runsDateRange.end.day],
     "autoRefreshNumberSelection": Array.from(settings.autoRefreshNumberSelection),
     "autoRefreshUnitSelection": Array.from(settings.autoRefreshUnitSelection)
   }
-  
+
   let stringified = JSON.stringify(modifiedSettings);
   return stringified;
 }
@@ -200,42 +226,26 @@ function IntegrationListMenu({ }) {
 
   let settingsInput = null;
   const browserSavedFilters = typeof window !== "undefined" ? window.localStorage.getItem('filters') : null;
-  if (browserSavedFilters != null)
-  {
+  if (browserSavedFilters != null) {
     try {
       settingsInput = parseSettings(browserSavedFilters);
-    } catch (e: any)
-    {
+    } catch (e: any) {
       console.warn("Issue parsing settings... Ignoring!");
       console.warn("Error:");
       console.warn(e);
-      
-      settingsInput = null;
     }
-    
+
   }
 
-  const defaultSettings = {
-    showRunsInRange: true,
-    runsDateRange: {
-      start: today(getLocalTimeZone()).subtract({ weeks: 3 }),
-      end: today(getLocalTimeZone()),
-    },
-    filterByStatus: true,
-    statusFilter: ["completed", "running", "failed", "terminated"],
-    autoRefreshInfo: true,
-    autoRefreshNumberSelection: ["10"],
-    autoRefreshUnitSelection: ["seconds"]
-  };
+
 
   const [settings, setSettings] = React.useState(settingsInput || defaultSettings);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window != undefined && window != null)
-    {
+    if (typeof window !== "undefined" && window != undefined && window != null) {
       window.localStorage.setItem('filters', enumerateSettings(settings));
     }
-    
+
   }, [settings])
 
 
@@ -269,10 +279,7 @@ function IntegrationListMenu({ }) {
               <Button >Filters <SettingsIcon color="#FFFFFF" /></Button>
             </PopoverTrigger>
             <PopoverContent>
-              <div>
-                <SettingsMenu settings={settings} setSettings={setSettings}></SettingsMenu>
-                <Button onPress={() => {setSettings(defaultSettings)}} className='flex justify-start m-5'>Reset to Default</Button>
-                </div>
+              <SettingsMenu settings={settings} setSettings={setSettings}></SettingsMenu>
             </PopoverContent>
           </Popover>
         </div>
