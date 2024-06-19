@@ -197,8 +197,8 @@ export function EventTypeIndicator({ status }: { status: string }) {
     return (<Chip size="lg" color={castToStatusType(status)}>{status}</Chip>)
 }
 
-export function HistoryTable({ instanceId }: { instanceId: string }) {
-    const { data, error, isLoading } = useSWR(`/api/getHistory?instance=${instanceId}`, fetcher);
+export function HistoryTable({ instanceId, swrSettings }: { instanceId: string, swrSettings: any }) {
+    const { data, error, isLoading } = useSWR(`/api/getHistory?instance=${instanceId}`, fetcher, swrSettings);
     if (isLoading) {
         return (<Spinner label="Loading..." color="default" labelColor="foreground" />);
     }
@@ -331,7 +331,7 @@ export function GanttChart({ instanceId }: { instanceId: string }) {
 
 }
 
-export function IntegrationCard({ runInfo }: { runInfo: RunInformation }) {
+export function IntegrationCard({ runInfo, swrSettings }: { runInfo: RunInformation, swrSettings: any }) {
     const [seconds, setSeconds] = useState(0);
 
     const router = useRouter();
@@ -368,7 +368,7 @@ export function IntegrationCard({ runInfo }: { runInfo: RunInformation }) {
                             <div>Run time: <TimeSince isEndDateNow={runInfo.end_time == "Now"} startDate={UTCStrToLocal(runInfo.fullElement.createdTime)} endDate={UTCStrToLocal(runInfo.fullElement.lastUpdatedTime)}></TimeSince></div>
                         </div>
 
-                        <HistoryTable instanceId={runInfo.instanceId}></HistoryTable>
+                        <HistoryTable instanceId={runInfo.instanceId} swrSettings={swrSettings}></HistoryTable>
                     </div>
                 </AccordionItem>
             </Accordion>

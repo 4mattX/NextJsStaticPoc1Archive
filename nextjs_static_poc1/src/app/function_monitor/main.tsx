@@ -292,7 +292,7 @@ function IntegrationList({ settings }: { settings: Settings }) {
 
     const rows = elements.map((element: any) => (
       <AccordionItem key={element.instanceId} aria-label={element.task} title={<>{truncate(element.task)} <Chip>{element.start_time}</Chip> <StatusIndicator status={element.status} /></>}>
-        <IntegrationCard runInfo={element} />
+        <IntegrationCard runInfo={element} swrSettings={swrSettings} />
       </AccordionItem>
     ));
 
