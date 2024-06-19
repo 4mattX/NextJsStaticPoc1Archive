@@ -34,12 +34,12 @@ interface Settings {
 const defaultSettings: Settings = {
   showRunsInRange: true,
   runsDateRange: {
-    start: today(getLocalTimeZone()).subtract({ weeks: 3 }),
-    end: today(getLocalTimeZone()),
+    start: today(getLocalTimeZone()).subtract({ weeks: 9 }),
+    end: today(getLocalTimeZone()).add({ days: 1 }),
   },
   filterByStatus: true,
-  statusFilter: ["completed", "running", "failed", "terminated"],
-  autoRefreshInfo: true,
+  statusFilter: ["Completed", "Running", "Failed", "Terminated", "ContinuedAsNew", "Canceled"],
+  autoRefreshInfo: false,
   autoRefreshNumberSelection: ["10"],
   autoRefreshUnitSelection: ["seconds"]
 };
@@ -47,24 +47,21 @@ const defaultSettings: Settings = {
 // Known issue: calling setSettings from outside of the settings component will not rerender the new settings
 function SettingsMenu({ settings, setSettings }: { settings: Settings, setSettings: React.Dispatch<React.SetStateAction<Settings>> }) {
   const [showRunsInRange, setShowRunsInRange] = React.useState(settings.showRunsInRange);
-  let [runsDateRange, setRunsDateRange] = React.useState(settings.runsDateRange || {
-    start: today(getLocalTimeZone()).subtract({ weeks: 3 }),
-    end: today(getLocalTimeZone()),
-  });
+  let [runsDateRange, setRunsDateRange] = React.useState(settings.runsDateRange || defaultSettings.runsDateRange);
 
   const [filterByStatus, setFilterByStatus] = React.useState(settings.filterByStatus);
-  const [statusFilter, setStatusFilter] = React.useState(settings.statusFilter || ["completed", "running", "failed", "terminated"]);
+  const [statusFilter, setStatusFilter] = React.useState(settings.statusFilter || defaultSettings.statusFilter);
 
   const [autoRefreshInfo, setAutoRefreshInfo] = React.useState(settings.autoRefreshInfo);
-  const [autoRefreshNumberSelection, setAutoRefreshNumberSelection] = React.useState(settings.autoRefreshNumberSelection || new Set(["10"]));
+  const [autoRefreshNumberSelection, setAutoRefreshNumberSelection] = React.useState(settings.autoRefreshNumberSelection || new Set(defaultSettings.autoRefreshNumberSelection));
   const handleNumberSelectionChange = (e: any) => {
     setAutoRefreshNumberSelection(new Set(e.target.value.split(",")));
   };
-  const [autoRefreshUnitSelection, setAutoRefreshUnitSelection] = React.useState(settings.autoRefreshUnitSelection || new Set(["seconds"]));
+  const [autoRefreshUnitSelection, setAutoRefreshUnitSelection] = React.useState(settings.autoRefreshUnitSelection || new Set(defaultSettings.autoRefreshUnitSelection));
   const handleUnitSelectionChange = (e: any) => {
     setAutoRefreshUnitSelection(new Set(e.target.value.split(",")));
   };
-  
+
   const resetToDefault = () => {
     setShowRunsInRange(defaultSettings.showRunsInRange);
     setRunsDateRange(defaultSettings.runsDateRange);
@@ -126,10 +123,12 @@ function SettingsMenu({ settings, setSettings }: { settings: Settings, setSettin
               value={statusFilter}
               onValueChange={setStatusFilter}
             >
-              <Checkbox value="completed">Completed</Checkbox>
-              <Checkbox value="running">Running</Checkbox>
-              <Checkbox value="failed">Failed</Checkbox>
-              <Checkbox value="terminated">Terminated</Checkbox>
+              <Checkbox value="Completed">Completed</Checkbox>
+              <Checkbox value="Running">Running</Checkbox>
+              <Checkbox value="Failed">Failed</Checkbox>
+              <Checkbox value="Terminated">Terminated</Checkbox>
+              <Checkbox value="ContinuedAsNew">Continued As New</Checkbox>
+              <Checkbox value="Canceled">Canceled</Checkbox>
             </CheckboxGroup>
           </div>
         </div>
@@ -181,12 +180,10 @@ function getAutoRefreshTimeInMsFromSettings(settings: Settings): number {
   const settingsUnits = settings.autoRefreshUnitSelection.values().next().value;
   if (settingsNumber != null && settingsUnits != null && settingsNumber != "" && settingsUnits != "") {
     let multiplier = 0;
-    if (settingsUnits == "minutes")
-    {
+    if (settingsUnits == "minutes") {
       multiplier = 1000 * 60;
     }
-    else if (settingsUnits == "seconds")
-    {
+    else if (settingsUnits == "seconds") {
       multiplier = 1000;
     }
     return parseInt(settingsNumber) * multiplier;
@@ -221,73 +218,54 @@ function enumerateSettings(settings: Settings): string {
   return stringified;
 }
 
-function IntegrationListMenu({ }) {
+function turnUIDateToUTC(dateRangePiece: any): string {
+  const { year, month, day } = dateRangePiece;
+  const localDate = new Date(year, month - 1, day, 0, 0, 0, 0);
+  const utcDate = new Date(localDate.getTime() - localDate.getTimezoneOffset() * 60000);
+  return utcDate.toISOString();
+}
 
-  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+function IntegrationList({ settings }: { settings: Settings }) {
 
   const truncateSize = 20;
   const truncate = (input: string) =>
     input?.length > truncateSize ? `${input.substring(0, truncateSize)}...` : input;
 
-  let settingsInput = null;
-  const browserSavedFilters = typeof window !== "undefined" ? window.localStorage.getItem('filters') : null;
-  if (browserSavedFilters != null) {
-    try {
-      settingsInput = parseSettings(browserSavedFilters);
-    } catch (e: any) {
-      console.warn("Issue parsing settings... Ignoring!");
-      console.warn("Error:");
-      console.warn(e);
-    }
-
-  }
-
-  // Known issue: calling setSettings from outside of the settings component will not rerender the new settings
-  const [settings, setSettings] = React.useState(settingsInput || defaultSettings);
-
   let swrSettings = undefined;
+
+  let baseURL = '/api/getFuncRuns';
+
+  let urlAppend = '';
 
   if (settings.autoRefreshInfo) {
     const refreshTime = getAutoRefreshTimeInMsFromSettings(settings);
-    if (refreshTime != 0)
-    {
+    if (refreshTime != 0) {
       swrSettings = { refreshInterval: refreshTime };
     }
   }
+  if (settings.filterByStatus) {
+    const arrayJson = JSON.stringify(settings.statusFilter);
+    const encodedArrayJson = encodeURIComponent(arrayJson);
+    urlAppend = `?filters=${encodedArrayJson}`;
+  }
+  if (settings.showRunsInRange) {
+    const startDate = turnUIDateToUTC(settings.runsDateRange.start);
+    const endDate = turnUIDateToUTC(settings.runsDateRange.end);
+    if (urlAppend == '') {
+      urlAppend = `?startdate=${startDate}&enddate=${endDate}`
+    }
+    else {
+      urlAppend += `&startdate=${startDate}&enddate=${endDate}`
+    }
+  }
 
-  const { data, error, isLoading } = useSWR('/api/getFuncRuns', fetcher, swrSettings);
+  baseURL += urlAppend;
+
+  const { data, error, isLoading } = useSWR(baseURL, fetcher, swrSettings);
 
   const input: any = data;
 
-  var elements: [RunInformation] = [
-    { task: "Orchestrate", status: "running", start_time: '5-15-2024 8:06 PM', end_time: '-', instanceId: '', fullElement: {} }
-  ];
-
-  if (!isLoading && input != undefined) {
-    const sorted = sortByCreatedTime(input);
-    elements = sorted.map((element: any) => (
-      processRunInfoElement(element)
-    ));
-  }
-
-
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && window != undefined && window != null) {
-      window.localStorage.setItem('filters', enumerateSettings(settings));
-    }
-
-  }, [settings])
-
-
-  //const response = fetch('/api/functionMonitorTest');
-  //console.log("Test")
-
-  const rows = elements.map((element: any) => (
-    <AccordionItem key={element.instanceId} aria-label={element.task} title={<>{truncate(element.task)} <Chip>{element.start_time}</Chip> <StatusIndicator status={element.status} /></>}>
-      <IntegrationCard runInfo={element} />
-    </AccordionItem>
-  ));
+  var elements: RunInformation[] = [];
 
   if (isLoading) {
     return (
@@ -302,32 +280,86 @@ function IntegrationListMenu({ }) {
     </div>)
   }
   else {
-    return (
-      <>
-        <div className='flex justify-end lg:mx-10 md:mx-5 mx-2 my-3'>
-          <Popover placement="bottom" offset={10}>
-            <PopoverTrigger>
-              <Button >Filters <SettingsIcon color="#FFFFFF" /></Button>
-            </PopoverTrigger>
-            <PopoverContent>
-              <SettingsMenu settings={settings} setSettings={setSettings}></SettingsMenu>
-            </PopoverContent>
-          </Popover>
-        </div>
-        <Divider></Divider>
-        <div className='flex lg:mx-10 md:mx-5'>
-          <Accordion>
-            {rows}
-          </Accordion>
-        </div>
-      </>
-    );
+    // If input is valid
+    if (input != undefined && Object.keys(input).length !== 0) {
+      console.log("INPUT")
+      console.log(input)
+      const sorted = sortByCreatedTime(input);
+      elements = sorted.map((element: any) => (
+        processRunInfoElement(element)
+      ));
+    }
+
+    const rows = elements.map((element: any) => (
+      <AccordionItem key={element.instanceId} aria-label={element.task} title={<>{truncate(element.task)} <Chip>{element.start_time}</Chip> <StatusIndicator status={element.status} /></>}>
+        <IntegrationCard runInfo={element} />
+      </AccordionItem>
+    ));
+
+    if (rows.length === 0) {
+      return (<div style={styles.container}>
+        No runs found for this combination of filters.
+      </div>)
+    }
+    else {
+      return (
+        <>
+          <div className='flex lg:mx-10 md:mx-5'>
+            <Accordion>
+              {rows}
+            </Accordion>
+          </div>
+        </>
+      );
+    }
+
+
   }
 }
+
+function IntegrationListScreen({ }) {
+  let settingsInput = null;
+  const browserSavedFilters = typeof window !== "undefined" ? window.localStorage.getItem('filters') : null;
+  if (browserSavedFilters != null) {
+    try {
+      settingsInput = parseSettings(browserSavedFilters);
+    } catch (e: any) {
+      console.warn("Issue parsing settings... Ignoring!");
+      console.warn("Error:");
+      console.warn(e);
+    }
+  }
+  // Known issue: calling setSettings from outside of the settings component will not rerender the new settings
+  const [settings, setSettings] = React.useState(settingsInput || defaultSettings);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window != undefined && window != null) {
+      window.localStorage.setItem('filters', enumerateSettings(settings));
+    }
+
+  }, [settings])
+
+  return (<>
+    <div className='flex justify-end lg:mx-10 md:mx-5 mx-2 my-3'>
+      <Popover placement="bottom" offset={10}>
+        <PopoverTrigger>
+          <Button >Filters <SettingsIcon color="#FFFFFF" /></Button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <SettingsMenu settings={settings} setSettings={setSettings}></SettingsMenu>
+        </PopoverContent>
+      </Popover>
+    </div>
+    <Divider />
+    <IntegrationList settings={settings} />
+  </>)
+}
+
+
 
 
 export default function Main() {
 
-  return (<IntegrationListMenu />)
+  return (<IntegrationListScreen />)
 
 }
