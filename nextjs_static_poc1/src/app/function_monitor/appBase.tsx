@@ -13,6 +13,7 @@ import { IntegrationCard, RunInformation, fetcher, StatusIndicator, styles, proc
 import { today, getLocalTimeZone } from '@internationalized/date';
 
 import GradientBackground from "../../../components/background";
+import { CompanyLogo } from "./companyLogo";
 
 function SettingsMenu({ }) {
   return (
@@ -87,12 +88,7 @@ export const AppBase = (props: any) => {
           className="sm"
         /> */}
         <NavbarBrand>
-          <Image
-            src="clevelheader.png"
-            radius="md"
-            height={50}
-            width={150}
-          />
+          <CompanyLogo/>
         </NavbarBrand>
         <NavbarContent className="sm:flex gap-4" justify="center">
           <NavbarItem>Integration Monitor</NavbarItem>

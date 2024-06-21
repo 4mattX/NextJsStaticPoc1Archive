@@ -343,7 +343,7 @@ function IntegrationListScreen({ }) {
     <div className='flex justify-end lg:mx-10 md:mx-5 mx-2 my-3'>
       <Popover placement="bottom" offset={10}>
         <PopoverTrigger>
-          <Button >Filters <SettingsIcon color="#FFFFFF" /></Button>
+          <Button >Filters <SettingsIcon /></Button>
         </PopoverTrigger>
         <PopoverContent>
           <SettingsMenu settings={settings} setSettings={setSettings}></SettingsMenu>

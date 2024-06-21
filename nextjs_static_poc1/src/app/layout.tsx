@@ -24,14 +24,20 @@ import '@mantine/charts/styles.css';
 const inter = Inter({ subsets: ["latin"] });
 
 import {Providers} from "./providers";
+import { isInDarkMode } from "../../shared/isInDarkMode";
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  let prefersDark = isInDarkMode();
+  let classes = "text-foreground bg-background";
+  if (prefersDark) {
+    classes = "dark text-foreground bg-background";
+  }
   return (
-    <html lang="en" className="dark text-foreground bg-background">
+    <html lang="en" className={classes}>
       <head>
         <title>C-Level Analytics</title>
         <meta name="og:title" content="C-Level Analytics"/>

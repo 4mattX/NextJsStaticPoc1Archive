@@ -1,6 +1,15 @@
+import { isInDarkMode } from "../../../shared/isInDarkMode";
 
-export function SettingsIcon({color}: {color: string})
+export function SettingsIcon({})
 {
+    let prefersDark = isInDarkMode();
+
+    let color="#000000";
+    if (prefersDark)
+    {
+        color = "#FFFFFF";
+    }
+
     return (<>
         <svg width="800px" height="800px" viewBox="-0.5 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M12 7.82001H22" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>

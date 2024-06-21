@@ -5,8 +5,10 @@ import {NextUIProvider} from '@nextui-org/react';
 import { useRouter } from 'next/navigation';
 import {
   MantineProvider,
-  ColorSchemeScript
+  ColorSchemeScript,
+  MantineColorScheme
 } from '@mantine/core';
+import { isInDarkMode } from '../../shared/isInDarkMode';
 
 // Mantine theme override.
 //// const theme = createTheme({
@@ -17,10 +19,17 @@ export function Providers({children}: { children: React.ReactNode }) {
   
   const router = useRouter();
 
+  let prefersDark = isInDarkMode();
+
+  let colorScheme: MantineColorScheme = "light";
+  if (prefersDark) {
+    colorScheme = "dark";
+  }
+
   return (
     <>
-    <ColorSchemeScript defaultColorScheme="dark"/>
-    <MantineProvider defaultColorScheme="dark">
+    <ColorSchemeScript defaultColorScheme={colorScheme}/>
+    <MantineProvider defaultColorScheme={colorScheme}>
       <NextUIProvider navigate={router.push}>
         {children}
       </NextUIProvider>
