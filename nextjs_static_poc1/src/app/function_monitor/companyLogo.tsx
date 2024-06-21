@@ -1,9 +1,12 @@
+'use client'
 import { Image } from "@nextui-org/react";
-import { isInDarkMode } from "../../../shared/isInDarkMode";
+import { ThemeProvider, useTheme } from 'next-themes'
 
 export function CompanyLogo({})
 {
-    let prefersDark = isInDarkMode();
+    const { resolvedTheme, setTheme } = useTheme();
+
+    let prefersDark = resolvedTheme == "dark";
 
     let logosrc="clevelheader_dark.png";
     if (prefersDark)

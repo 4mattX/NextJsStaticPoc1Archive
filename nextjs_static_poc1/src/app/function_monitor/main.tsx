@@ -18,8 +18,12 @@ import { today, getLocalTimeZone, CalendarDate } from '@internationalized/date';
 
 import { ScrollShadow } from "@nextui-org/react";
 
-import { SettingsIcon } from './settingsIcon';
+import { FiltersIcon } from './filtersIcon';
 import { warning } from 'framer-motion';
+import { SettingsIcon } from './settingsIcon';
+import { SunIcon } from './sunIcon';
+import { useTheme } from 'next-themes'
+import { MoonIcon } from './moonIcon';
 
 interface Settings {
   showRunsInRange: boolean;
@@ -45,7 +49,7 @@ const defaultSettings: Settings = {
 };
 
 // Known issue: calling setSettings from outside of the settings component will not rerender the new settings
-function SettingsMenu({ settings, setSettings }: { settings: Settings, setSettings: React.Dispatch<React.SetStateAction<Settings>> }) {
+function FiltersMenu({ settings, setSettings }: { settings: Settings, setSettings: React.Dispatch<React.SetStateAction<Settings>> }) {
   const [showRunsInRange, setShowRunsInRange] = React.useState(settings.showRunsInRange);
   let [runsDateRange, setRunsDateRange] = React.useState(settings.runsDateRange || defaultSettings.runsDateRange);
 
@@ -169,6 +173,27 @@ function SettingsMenu({ settings, setSettings }: { settings: Settings, setSettin
   );
 }
 
+function SettingsMenu({ }) {
+
+  const [showRunsInRange, setShowRunsInRange] = React.useState(true);
+
+  const resetToDefault = () => {
+
+  }
+
+  return (
+    <div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 m-5">
+        <div className='flex flex-col space-y-2'>
+          <Switch isSelected={showRunsInRange} onValueChange={setShowRunsInRange} defaultSelected aria-label="Show Runs In Date Range Only">Show Runs In Date Range Only</Switch>
+        </div>
+      </div>
+      <Button onPress={resetToDefault} className='flex justify-start m-5'>Reset to Default</Button>
+    </div>
+  );
+}
+
 const sortByCreatedTime = (elements: any[]): any => {
   return elements.sort((b, a) => {
     return (new Date(a.createdTime)).getTime() - (new Date(b.createdTime)).getTime();
@@ -223,6 +248,24 @@ function turnUIDateToUTC(dateRangePiece: any): string {
   const localDate = new Date(year, month - 1, day, 0, 0, 0, 0);
   const utcDate = new Date(localDate.getTime() - localDate.getTimezoneOffset() * 60000);
   return utcDate.toISOString();
+}
+
+function ChangeThemeButton() {
+  const { resolvedTheme, forcedTheme, setTheme } = useTheme()
+  const toggleTheme = () => {
+    if (resolvedTheme == "dark")
+    {
+      setTheme("light")
+    }
+    else
+    {
+      setTheme("dark")
+    }
+  }
+  if (forcedTheme) {
+    return (null)
+  }
+  return (<Button size='sm' onPress={toggleTheme} isIconOnly variant='light'>{resolvedTheme == "dark" ? <SunIcon/> : <MoonIcon/>}</Button>)
 }
 
 function IntegrationList({ settings }: { settings: Settings }) {
@@ -282,8 +325,6 @@ function IntegrationList({ settings }: { settings: Settings }) {
   else {
     // If input is valid
     if (input != undefined && Object.keys(input).length !== 0) {
-      console.log("INPUT")
-      console.log(input)
       const sorted = sortByCreatedTime(input);
       elements = sorted.map((element: any) => (
         processRunInfoElement(element)
@@ -340,15 +381,18 @@ function IntegrationListScreen({ }) {
   }, [settings])
 
   return (<>
-    <div className='flex justify-end lg:mx-10 md:mx-5 mx-2 my-3'>
-      <Popover placement="bottom" offset={10}>
-        <PopoverTrigger>
-          <Button >Filters <SettingsIcon /></Button>
-        </PopoverTrigger>
-        <PopoverContent>
-          <SettingsMenu settings={settings} setSettings={setSettings}></SettingsMenu>
-        </PopoverContent>
-      </Popover>
+    <div className='flex items-center justify-end lg:mx-10 md:mx-5 mx-2 my-3'>
+      <ChangeThemeButton/>
+      <div className='ml-2' >
+        <Popover placement="bottom" offset={10}>
+          <PopoverTrigger>
+            <Button >Filters <FiltersIcon /></Button>
+          </PopoverTrigger>
+          <PopoverContent>
+            <FiltersMenu settings={settings} setSettings={setSettings}></FiltersMenu>
+          </PopoverContent>
+        </Popover>
+      </div>
     </div>
     <Divider />
     <IntegrationList settings={settings} />

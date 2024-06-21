@@ -8,7 +8,9 @@ import {
   ColorSchemeScript,
   MantineColorScheme
 } from '@mantine/core';
-import { isInDarkMode } from '../../shared/isInDarkMode';
+
+
+import { ThemeProvider, useTheme } from 'next-themes'
 
 // Mantine theme override.
 //// const theme = createTheme({
@@ -19,21 +21,16 @@ export function Providers({children}: { children: React.ReactNode }) {
   
   const router = useRouter();
 
-  let prefersDark = isInDarkMode();
-
-  let colorScheme: MantineColorScheme = "light";
-  if (prefersDark) {
-    colorScheme = "dark";
-  }
-
   return (
     <>
-    <ColorSchemeScript defaultColorScheme={colorScheme}/>
-    <MantineProvider defaultColorScheme={colorScheme}>
+    <ThemeProvider>
+    <ColorSchemeScript defaultColorScheme="auto"/>
+    <MantineProvider defaultColorScheme="auto">
       <NextUIProvider navigate={router.push}>
         {children}
       </NextUIProvider>
     </MantineProvider>
+    </ThemeProvider>
     </>
   )
 }

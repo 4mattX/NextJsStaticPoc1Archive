@@ -24,29 +24,23 @@ import '@mantine/charts/styles.css';
 const inter = Inter({ subsets: ["latin"] });
 
 import {Providers} from "./providers";
-import { isInDarkMode } from "../../shared/isInDarkMode";
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  let prefersDark = isInDarkMode();
-  let classes = "text-foreground bg-background";
-  if (prefersDark) {
-    classes = "dark text-foreground bg-background";
-  }
   return (
-    <html lang="en" className={classes}>
+    <html lang="en" suppressHydrationWarning className="text-foreground bg-background">
       <head>
         <title>C-Level Analytics</title>
         <meta name="og:title" content="C-Level Analytics"/>
         <meta name="description" content="C-Level Analytics Web Apps" />
       </head>
       <body className={inter.className}>
-      <Providers>
-      {children}
-      </Providers>
+        <Providers>
+        {children}
+        </Providers>
       </body>
     </html>
   );
