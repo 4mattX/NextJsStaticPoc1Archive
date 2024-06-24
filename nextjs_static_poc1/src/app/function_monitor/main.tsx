@@ -382,7 +382,7 @@ function IntegrationListScreen({ }) {
 
   return (<>
     <div className='flex items-center justify-end lg:mx-10 md:mx-5 mx-2 my-3'>
-      <ChangeThemeButton/>
+      {/* <ChangeThemeButton/> */ /* Disabled for now */}
       <div className='ml-2' >
         <Popover placement="bottom" offset={10}>
           <PopoverTrigger>

@@ -23,7 +23,7 @@ export function Providers({children}: { children: React.ReactNode }) {
 
   return (
     <>
-    <ThemeProvider>
+    <ThemeProvider attribute="class">
     <ColorSchemeScript defaultColorScheme="auto"/>
     <MantineProvider defaultColorScheme="auto">
       <NextUIProvider navigate={router.push}>

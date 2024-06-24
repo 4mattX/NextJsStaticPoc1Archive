@@ -4,7 +4,7 @@ import { ThemeProvider, useTheme } from 'next-themes'
 
 export function CompanyLogo({})
 {
-    const { resolvedTheme, setTheme } = useTheme();
+    const { theme, resolvedTheme, setTheme } = useTheme();
 
     let prefersDark = resolvedTheme == "dark";
 
