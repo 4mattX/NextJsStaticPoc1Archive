@@ -17,6 +17,8 @@ import '@mantine/dates/styles.css';
 // import '@mantine/code-highlight/styles.css';
 import 'mantine-react-table/styles.css'; //import MRT styles
 
+import '@mantine/charts/styles.css';
+
 /* ------------------------------------------------ */
 
 const inter = Inter({ subsets: ["latin"] });
@@ -29,16 +31,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark text-foreground bg-background">
+    <html lang="en" suppressHydrationWarning className="text-foreground bg-background">
       <head>
         <title>C-Level Analytics</title>
         <meta name="og:title" content="C-Level Analytics"/>
         <meta name="description" content="C-Level Analytics Web Apps" />
       </head>
       <body className={inter.className}>
-      <Providers>
-      {children}
-      </Providers>
+        <Providers>
+        {children}
+        </Providers>
       </body>
     </html>
   );
