@@ -1,26 +1,21 @@
 'use client';
 import { Link, Button } from "@nextui-org/react";
 
+// pages/index.tsx
+
+import Image from "next/image";
+import CustomCard from "../../components/card";
+import CardContainer from "../../components/card_container";
+import GradientBackground from "../../components/background";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between p-24">
-      <div className="z-10 w-full max-w-5xl items-center justify-between font-mono text-sm lg:flex">
-        <div className="flex flex-col gap-5">
-        <div>Azure Static Web App (SWA) / NextJS / React POC</div>
-        <div>Routes:</div>
-
-        <div className="grid grid-cols-[max-content,auto] gap-2 items-center">
-          <div>Matt&apos;s Page Demo1:</div>
-          <div><Button href="/matt_page" color="secondary" variant="faded" as={Link}>Enter</Button></div>
-          <div>Jacob&apos;s Table 1:</div>
-          <div><Button href="/table_demo" color="secondary" variant="faded" as={Link}>Enter</Button></div>
-          <div>Eric&apos;s Dbx Table 1:</div>
-          <div><Button href="/dbx/view_demo" color="secondary" variant="faded" as={Link}>Enter</Button></div>
-          <div>Jacob&apos;s Function monitor:</div>
-          <div><Button href="/function_monitor" color="secondary" variant="faded" as={Link}>Enter</Button></div>
+    <GradientBackground>
+      <main className="p-24">
+        <div className="flex flex-col items-center w-full">
+          <h1 className="text-center text-6xl text-white mb-12">C Level Website</h1>
         </div>
-        </div>
-      </div>
-    </main>
+      </main>
+    </GradientBackground>
   );
 }
