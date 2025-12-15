@@ -19,7 +19,6 @@ import { today, getLocalTimeZone, CalendarDate } from '@internationalized/date';
 import { ScrollShadow } from "@nextui-org/react";
 
 import { FiltersIcon } from './filtersIcon';
-import { warning } from 'framer-motion';
 import { SettingsIcon } from './settingsIcon';
 import { SunIcon } from './sunIcon';
 import { useTheme } from 'next-themes'
